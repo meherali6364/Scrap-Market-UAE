@@ -224,5 +224,34 @@ console.error("Ad submission error:",err);
 setLanguage("en");
 loadAds();
 </script>
+ 
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script>
+const googleClient = window.supabase.createClient(
+  SUPABASE_URL,
+  SUPABASE_KEY
+);
+
+const loginButton = document.createElement("button");
+loginButton.textContent = "Continue with Google";
+loginButton.style.cssText =
+  "display:block;margin:20px auto;padding:14px 25px;background:#4285F4;color:white;border:0;border-radius:8px;font-size:16px;cursor:pointer;";
+
+document.body.insertBefore(loginButton, document.body.firstChild);
+
+loginButton.addEventListener("click", async function () {
+  const result = await googleClient.auth.signInWithOAuth({
+    provider: "google",
+    options: {
+      redirectTo: "https://meherali6364.github.io/Scrap-Market-UAE/"
+    }
+  });
+
+  if (result.error) {
+    alert("Google Login Error: " + result.error.message);
+  }
+});
+</script>
+
 </body>
 </html>
