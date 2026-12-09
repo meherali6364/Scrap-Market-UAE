@@ -1,155 +1,227 @@
-
 <!DOCTYPE html>
 <html lang="en">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Scrap Market UAE</title>
+<meta name="description" content="Buy and sell scrap materials across the UAE. Post free scrap ads on Scrap Market UAE.">
+<meta name="theme-color" content="#123d32">
+<title>Scrap Market UAE | Buy & Sell Scrap</title>
 <style>
-*{box-sizing:border-box}
-body{margin:0;font-family:Arial,sans-serif;background:#f3f5f4;color:#222}
-header{background:#123d32;color:white;padding:24px 16px;text-align:center}
-header h1{margin:0;font-size:29px}
-header p{color:#d7e9df}
-nav{background:#205b48;padding:13px;text-align:center}
-nav a{color:white;text-decoration:none;margin:0 10px}
-.container{max-width:950px;margin:auto;padding:20px}
-.hero{background:#dceee4;padding:35px 20px;text-align:center;border-radius:14px}
-.hero h2{font-size:27px;color:#174b38}
-.btn{display:inline-block;background:#16834f;color:white;padding:12px 20px;border:0;border-radius:7px;text-decoration:none;cursor:pointer}
-h2{text-align:center}
-.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(145px,1fr));gap:14px}
-.item{background:white;padding:22px 10px;text-align:center;border-radius:12px;box-shadow:0 2px 8px #ddd}
-.item span{font-size:32px}
-form{background:white;padding:20px;border-radius:12px}
-input,select,textarea{width:100%;padding:13px;margin:8px 0 15px;border:1px solid #ccc;border-radius:7px;font-size:16px}
-footer{background:#123d32;color:white;text-align:center;padding:25px;margin-top:30px}
+:root{--green:#123d32;--green2:#1d604d;--gold:#f2b84b;--bg:#f3f6f4;--ink:#1e2925;--muted:#65736d;--white:#fff;--line:#dce5df;--red:#b42318}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font-family:Arial,Helvetica,sans-serif;line-height:1.5}
+a{color:inherit}.wrap{width:min(1120px,92%);margin:auto}
+header{background:var(--green);color:white;padding:16px 0}
+.top{display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap}
+.brand{display:flex;align-items:center;gap:11px}.logo{width:46px;height:46px;border-radius:12px;background:var(--gold);color:#17382e;display:grid;place-items:center;font-size:25px;font-weight:900}
+.brand h1{font-size:21px;margin:0}.brand small{display:block;color:#d7e5df;font-size:12px}
+.langs{display:flex;gap:6px}.langs button{border:1px solid #7b9b8d;background:transparent;color:white;border-radius:8px;padding:8px 10px;cursor:pointer}.langs button.active{background:white;color:var(--green);font-weight:bold}
+.hero{background:linear-gradient(120deg,#123d32,#28745b);color:white;padding:42px 0 38px}
+.hero h2{font-size:clamp(27px,5vw,43px);line-height:1.12;margin:0 0 12px}.hero p{max-width:680px;color:#e0eee7;margin:0 0 22px}
+.actions{display:flex;gap:10px;flex-wrap:wrap}.btn{display:inline-flex;align-items:center;justify-content:center;border:0;border-radius:9px;padding:12px 17px;font-weight:bold;text-decoration:none;cursor:pointer;font-size:15px}
+.primary{background:var(--gold);color:#24372f}.light{background:white;color:var(--green)}.outline{border:1px solid #b7d0c3;color:white;background:transparent}
+main{padding:28px 0 50px}.section-title{font-size:24px;margin:0 0 6px}.sub{color:var(--muted);margin:0 0 18px}
+.grid{display:grid;grid-template-columns:1.05fr .95fr;gap:20px;align-items:start}
+.panel{background:white;border:1px solid var(--line);border-radius:14px;padding:20px;box-shadow:0 4px 18px #17382e0a}
+label{display:block;font-weight:bold;font-size:14px;margin:12px 0 5px}
+input,select,textarea{width:100%;padding:12px;border:1px solid #cbd8d0;border-radius:8px;font:inherit;background:#fff;color:var(--ink)}
+textarea{min-height:90px;resize:vertical}.two{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.help{font-size:12px;color:var(--muted);margin-top:5px}.notice{padding:11px 13px;background:#fff8e8;border:1px solid #f4dfad;border-radius:8px;color:#694d13;font-size:13px;margin:14px 0}
+button:disabled{opacity:.6;cursor:wait}
+.searchbar{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:14px}
+.ads{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.ad{background:white;border:1px solid var(--line);border-radius:12px;padding:15px;min-width:0}
+.ad h3{margin:0 0 7px;font-size:18px}.ad .meta{color:var(--muted);font-size:13px;margin:4px 0}.price{font-weight:bold;color:var(--green);font-size:17px;margin-top:8px;overflow-wrap:anywhere}
+.ad-actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}.ad-actions a{font-size:13px;padding:8px 10px}
+.empty{background:white;border:1px dashed #bdcbc2;border-radius:12px;padding:22px;text-align:center;color:var(--muted);grid-column:1/-1}
+footer{background:#102f27;color:#d8e6df;padding:25px 0;font-size:14px}.foot{display:flex;justify-content:space-between;gap:14px;flex-wrap:wrap}.foot a{color:white}
+.status{font-size:13px;margin-top:12px;min-height:20px}.success{color:#187044}.error{color:var(--red)}
+[dir="rtl"] body{text-align:right}[dir="rtl"] .top,[dir="rtl"] .brand,[dir="rtl"] .actions,[dir="rtl"] .ad-actions{direction:rtl}
+@media(max-width:760px){.grid{grid-template-columns:1fr}.ads{grid-template-columns:1fr}.hero{padding:32px 0}.panel{padding:16px}}
+@media(max-width:420px){.two,.searchbar{grid-template-columns:1fr}.brand h1{font-size:18px}}
 </style>
 </head>
 <body>
-
 <header>
-<h1>♻ Scrap Market UAE</h1>
-<p>Buy & Sell Scrap Materials Across UAE</p>
+ <div class="wrap top">
+  <div class="brand"><div class="logo">♻</div><div><h1>Scrap Market UAE</h1><small data-i18n="tagline">Buy and sell scrap across the UAE</small></div></div>
+  <div class="langs" aria-label="Choose language">
+   <button class="active" type="button" data-lang="en">English</button>
+   <button type="button" data-lang="ar">العربية</button>
+   <button type="button" data-lang="ur">اردو</button>
+  </div>
+ </div>
 </header>
 
-<nav>
-<a href="#home">Home</a>
-<a href="#materials">Materials</a>
-<a href="#sell">Sell Scrap</a>
-<a href="#contact">Contact</a>
-</nav>
-
-<div class="container">
-
-<section class="hero" id="home">
-<h2>UAE Scrap Trading Marketplace</h2>
-<p>Find scrap buyers and sellers across the United Arab Emirates.</p>
-<p>Iron • Copper • Aluminium • Batteries • Cars</p>
-<a class="btn" href="#sell">Sell Your Scrap</a>
+<section class="hero">
+ <div class="wrap">
+  <h2 data-i18n="heroTitle">UAE Scrap Trading Marketplace</h2>
+  <p data-i18n="heroText">Find scrap buyers and sellers in one place. Post your listing and connect directly by phone or WhatsApp.</p>
+  <div class="actions">
+   <a class="btn primary" href="#post" data-i18n="postButton">Post a Free Ad</a>
+   <a class="btn light" href="#listings" data-i18n="browseButton">Browse Ads</a>
+   <a class="btn outline" id="heroWhatsApp" href="https://wa.me/971569649056" target="_blank" rel="noopener">WhatsApp: +971 56 964 9056</a>
+  </div>
+ </div>
 </section>
 
-<section id="materials">
-<h2>Scrap Materials</h2>
-<div class="grid">
-<div class="item"><span>🔩</span><h3>Iron Scrap</h3></div>
-<div class="item"><span>🟠</span><h3>Copper Scrap</h3></div>
-<div class="item"><span>🥫</span><h3>Aluminium</h3></div>
-<div class="item"><span>🔋</span><h3>Batteries</h3></div>
-<div class="item"><span>🚗</span><h3>Scrap Cars</h3></div>
-<div class="item"><span>❄️</span><h3>AC & Appliances</h3></div>
-</div>
-</section>
+<main class="wrap">
+ <div class="grid">
+  <section class="panel" id="post">
+   <h2 class="section-title" data-i18n="formTitle">Post Your Scrap Ad</h2>
+   <p class="sub" data-i18n="formSub">Fill in the details. Your ad will be reviewed before it appears publicly.</p>
+   <form id="scrapForm">
+    <div class="two">
+     <div><label for="name" data-i18n="sellerName">Your name *</label><input id="name" maxlength="100" required autocomplete="name" placeholder="Your name"></div>
+     <div><label for="phone" data-i18n="phone">Phone / WhatsApp *</label><input id="phone" type="tel" maxlength="30" required autocomplete="tel" placeholder="+971..."></div>
+    </div>
+    <div class="two">
+     <div><label for="material" data-i18n="material">Scrap material *</label>
+      <select id="material" required>
+       <option value="" data-i18n="chooseMaterial">Choose material</option>
+       <option>Iron / Steel</option><option>Aluminium</option><option>Copper</option><option>Brass</option><option>Cables / Wires</option><option>Batteries</option><option>AC / Air Conditioners</option><option>Cars / Vehicles</option><option>Machinery</option><option>Mixed Scrap</option><option>Other</option>
+      </select>
+     </div>
+     <div><label for="location" data-i18n="location">Emirate / Location *</label>
+      <select id="location" required>
+       <option value="" data-i18n="chooseLocation">Choose location</option>
+       <option>Abu Dhabi</option><option>Dubai</option><option>Sharjah</option><option>Ajman</option><option>Umm Al Quwain</option><option>Ras Al Khaimah</option><option>Fujairah</option><option>Kalba</option><option>Khorfakkan</option><option>Al Ain</option><option>Other UAE</option>
+      </select>
+     </div>
+    </div>
+    <div class="two">
+     <div><label for="quantity" data-i18n="quantity">Quantity</label><input id="quantity" maxlength="80" placeholder="e.g. 500 kg"></div>
+     <div><label for="price" data-i18n="price">Expected price (AED)</label><input id="price" maxlength="50" placeholder="e.g. Negotiable"></div>
+    </div>
+    <label for="details" data-i18n="details">Description / Details</label>
+    <textarea id="details" maxlength="1500" placeholder="Describe your scrap, condition and pickup details"></textarea>
+    <div class="notice" data-i18n="approval">Your ad will remain private until the website administrator approves it.</div>
+    <button class="btn primary" id="submitBtn" type="submit" style="width:100%" data-i18n="submit">Submit Ad for Approval</button>
+    <div id="formStatus" class="status" role="status" aria-live="polite"></div>
+   </form>
+  </section>
 
-<section id="sell">
-<h2>Sell Your Scrap</h2>
-<form id="scrapForm">
-<label>Your Name</label>
-<input id="name" placeholder="Enter your name" required>
-
-<label>Scrap Material</label>
-<select id="material">
-<option>Iron</option>
-<option>Copper</option>
-<option>Aluminium</option>
-<option>Batteries</option>
-<option>Scrap Cars</option>
-<option>AC & Appliances</option>
-<option>Other</option>
-</select>
-
-<label>Your Location in UAE</label>
-<input id="location" placeholder="Dubai, Sharjah, Fujairah..." required>
-
-<label>Quantity / Details</label>
-<textarea id="details" placeholder="Enter weight, quantity and price"></textarea>
-
-<label>Your Phone Number</label>
-<input id="phone" placeholder="+971..." required>
-
-<button class="btn" type="submit">Send Inquiry on WhatsApp</button>
-</form>
-</section>
-
-<section id="contact">
-<h2>Contact Scrap Market UAE</h2>
-<p style="text-align:center">Connecting Scrap Buyers and Sellers Across UAE.</p>
-</section>
-
-</div>
+  <section id="listings">
+   <h2 class="section-title" data-i18n="listTitle">Latest Approved Ads</h2>
+   <p class="sub" data-i18n="listSub">Only approved listings are shown here.</p>
+   <div class="searchbar">
+    <input id="searchText" type="search" data-placeholder="searchPlaceholder" placeholder="Search material or details">
+    <select id="filterLocation">
+     <option value="" data-i18n="allLocations">All UAE locations</option>
+     <option>Abu Dhabi</option><option>Dubai</option><option>Sharjah</option><option>Ajman</option><option>Umm Al Quwain</option><option>Ras Al Khaimah</option><option>Fujairah</option><option>Kalba</option><option>Khorfakkan</option><option>Al Ain</option><option>Other UAE</option>
+    </select>
+   </div>
+   <div id="ads" class="ads"><div class="empty" data-i18n="loading">Loading approved ads...</div></div>
+   <button id="refreshAds" class="btn light" type="button" style="margin-top:13px;border:1px solid var(--line)" data-i18n="refresh">Refresh Ads</button>
+  </section>
+ </div>
+</main>
 
 <footer>
-<h3>Scrap Market UAE</h3>
-<p>Buy • Sell • Recycle</p>
-<p>© 2026 Scrap Market UAE</p>
+ <div class="wrap foot">
+  <div><strong>Scrap Market UAE</strong><br><span data-i18n="footerText">A marketplace connecting scrap buyers and sellers across the UAE.</span></div>
+  <div><span data-i18n="contactUs">Contact:</span> <a href="tel:+971569649056">+971 56 964 9056</a> · <a href="https://wa.me/971569649056" target="_blank" rel="noopener">WhatsApp</a></div>
+ </div>
 </footer>
 
 <script>
-// Add your WhatsApp business number here
-const WHATSAPP_NUMBER="971569649056";
+"use strict";
+const SUPABASE_URL = "https://bmukrleytmnqzqyhlrjz.supabase.co";
+const SUPABASE_KEY = "sb_publishable_Cd0xdKpEc7ARpLbYyykHog_fNyb_JtR";
+const WHATSAPP_NUMBER = "971569649056";
 
-document.getElementById("scrapForm").addEventListener("submit",function(e){
-e.preventDefault();
+const translations = {
+ en:{tagline:"Buy and sell scrap across the UAE",heroTitle:"UAE Scrap Trading Marketplace",heroText:"Find scrap buyers and sellers in one place. Post your listing and connect directly by phone or WhatsApp.",postButton:"Post a Free Ad",browseButton:"Browse Ads",formTitle:"Post Your Scrap Ad",formSub:"Fill in the details. Your ad will be reviewed before it appears publicly.",sellerName:"Your name *",phone:"Phone / WhatsApp *",material:"Scrap material *",chooseMaterial:"Choose material",location:"Emirate / Location *",chooseLocation:"Choose location",quantity:"Quantity",price:"Expected price (AED)",details:"Description / Details",approval:"Your ad will remain private until the website administrator approves it.",submit:"Submit Ad for Approval",listTitle:"Latest Approved Ads",listSub:"Only approved listings are shown here.",searchPlaceholder:"Search material or details",allLocations:"All UAE locations",loading:"Loading approved ads...",refresh:"Refresh Ads",footerText:"A marketplace connecting scrap buyers and sellers across the UAE.",contactUs:"Contact:",noAds:"No approved ads found yet.",loadError:"Could not load ads. Please try again later.",sent:"Your ad was submitted for review. It will appear after approval.",failed:"Could not submit your ad. Please check your details and try again.",call:"Call",whatsapp:"WhatsApp",quantityLabel:"Quantity",locationLabel:"Location",priceLabel:"Price",detailsLabel:"Details"},
+ ar:{tagline:"بيع وشراء الخردة في جميع أنحاء الإمارات",heroTitle:"سوق تجارة الخردة في الإمارات",heroText:"اعثر على مشتري وبائعي الخردة في مكان واحد. أضف إعلانك وتواصل مباشرة عبر الهاتف أو واتساب.",postButton:"أضف إعلاناً مجانياً",browseButton:"تصفح الإعلانات",formTitle:"أضف إعلان الخردة",formSub:"أدخل التفاصيل. ستتم مراجعة إعلانك قبل نشره.",sellerName:"الاسم *",phone:"الهاتف / واتساب *",material:"نوع الخردة *",chooseMaterial:"اختر النوع",location:"الإمارة / الموقع *",chooseLocation:"اختر الموقع",quantity:"الكمية",price:"السعر المتوقع (درهم)",details:"الوصف / التفاصيل",approval:"سيبقى إعلانك خاصاً حتى يوافق عليه مدير الموقع.",submit:"إرسال الإعلان للمراجعة",listTitle:"أحدث الإعلانات المعتمدة",listSub:"تظهر هنا الإعلانات المعتمدة فقط.",searchPlaceholder:"ابحث عن نوع الخردة أو التفاصيل",allLocations:"جميع مواقع الإمارات",loading:"جارٍ تحميل الإعلانات...",refresh:"تحديث الإعلانات",footerText:"منصة تربط مشتري وبائعي الخردة في الإمارات.",contactUs:"اتصل بنا:",noAds:"لا توجد إعلانات معتمدة حالياً.",loadError:"تعذر تحميل الإعلانات. حاول مرة أخرى لاحقاً.",sent:"تم إرسال إعلانك للمراجعة. سيظهر بعد الموافقة.",failed:"تعذر إرسال الإعلان. تحقق من البيانات وحاول مرة أخرى.",call:"اتصال",whatsapp:"واتساب",quantityLabel:"الكمية",locationLabel:"الموقع",priceLabel:"السعر",detailsLabel:"التفاصيل"},
+ ur:{tagline:"پورے UAE میں سکریپ خریدیں اور فروخت کریں",heroTitle:"یو اے ای سکریپ مارکیٹ",heroText:"سکریپ خریدنے اور بیچنے والوں سے ایک جگہ رابطہ کریں۔ اپنا اشتہار دیں اور فون یا واٹس ایپ پر بات کریں۔",postButton:"مفت اشتہار دیں",browseButton:"اشتہارات دیکھیں",formTitle:"اپنا سکریپ اشتہار دیں",formSub:"تفصیلات درج کریں۔ ویب سائٹ پر آنے سے پہلے آپ کا اشتہار چیک ہوگا۔",sellerName:"آپ کا نام *",phone:"فون / واٹس ایپ نمبر *",material:"سکریپ کی قسم *",chooseMaterial:"قسم منتخب کریں",location:"امارت / جگہ *",chooseLocation:"جگہ منتخب کریں",quantity:"مقدار",price:"متوقع قیمت (درہم)",details:"تفصیل",approval:"آپ کا اشتہار انتظامیہ کی منظوری تک عام لوگوں کو نظر نہیں آئے گا۔",submit:"منظوری کے لیے اشتہار بھیجیں",listTitle:"تازہ منظور شدہ اشتہارات",listSub:"یہاں صرف منظور شدہ اشتہارات نظر آئیں گے۔",searchPlaceholder:"سکریپ یا تفصیل تلاش کریں",allLocations:"پورے UAE کی جگہیں",loading:"اشتہارات لوڈ ہو رہے ہیں...",refresh:"اشتہارات دوبارہ دیکھیں",footerText:"پورے UAE میں سکریپ خریدنے اور بیچنے والوں کو ملانے کا پلیٹ فارم۔",contactUs:"رابطہ:",noAds:"ابھی کوئی منظور شدہ اشتہار موجود نہیں۔",loadError:"اشتہارات لوڈ نہیں ہو سکے۔ بعد میں دوبارہ کوشش کریں۔",sent:"آپ کا اشتہار منظوری کے لیے بھیج دیا گیا ہے۔ منظوری کے بعد نظر آئے گا۔",failed:"اشتہار محفوظ نہیں ہوا۔ معلومات چیک کرکے دوبارہ کوشش کریں۔",call:"کال",whatsapp:"واٹس ایپ",quantityLabel:"مقدار",locationLabel:"جگہ",priceLabel:"قیمت",detailsLabel:"تفصیل"}
+};
+let currentLang="en";
+let allAds=[];
 
-if(WHATSAPP_NUMBER.includes("X")){
-alert("WhatsApp number needs to be added first.");
-return;
+function setLanguage(lang){
+ currentLang=lang;
+ document.documentElement.lang=lang;
+ document.documentElement.dir=lang==="ar"||lang==="ur"?"rtl":"ltr";
+ document.querySelectorAll("[data-i18n]").forEach(el=>{const k=el.dataset.i18n;if(translations[lang][k])el.textContent=translations[lang][k];});
+ document.querySelectorAll("[data-placeholder]").forEach(el=>{const k=el.dataset.placeholder;if(translations[lang][k])el.placeholder=translations[lang][k];});
+ document.querySelectorAll("[data-lang]").forEach(b=>b.classList.toggle("active",b.dataset.lang===lang));
+ renderAds();
 }
-fetch("https://bmukrleytmnqzqyhlrjz.supabase.co/rest/v1/scrap_ads", {
-  method: "POST",
-  headers: {
-    "Content-Type": "application/json",
-    "apikey": "sb_publishable_Cd0xdKpEc7ARpLbYyykHog_fNyb_JtR",
-    "Authorization": "Bearer sb_publishable_Cd0xdKpEc7ARpLbYyykHog_fNyb_JtR",
-    "Prefer": "return=minimal"
-  
-  body: JSON.stringify({
-    seller_name: document.getElementById("name").value,
-    material: document.getElementById("material").value,
-    location: document.getElementById("location").value,
-    details: document.getElementById("details").value,
-    phone: document.getElementById("phone").value,
-    
-  body: JSON.stringify({
-    seller_name: document.getElementById("name").value,
-    material: document.getElementById("material").value,
-    location: document.getElementById("location").value,
-    details: document.getElementById("details").value,
-    phone: document.getElementById("phone").value,
-    status: "pending"
-  })
-});
-const message =
-"Scrap Market UAE Inquiry\n"+
-"Name: "+document.getElementById("name").value+"\n"+
-"Material: "+document.getElementById("material").value+"\n"+
-"Location: "+document.getElementById("location").value+"\n"+
-"Details: "+document.getElementById("details").value+"\n"+
-"Phone: "+document.getElementById("phone").value;
+document.querySelectorAll("[data-lang]").forEach(b=>b.addEventListener("click",()=>setLanguage(b.dataset.lang)));
 
-window.open("https://wa.me/"+WHATSAPP_NUMBER+"?text="+encodeURIComponent(message),"_blank");
+function escapeHtml(value){
+ return String(value??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+}
+function renderAds(){
+ const box=document.getElementById("ads"),t=translations[currentLang];
+ const q=document.getElementById("searchText").value.trim().toLowerCase();
+ const loc=document.getElementById("filterLocation").value;
+ const filtered=allAds.filter(ad=>{
+  const hay=[ad.material,ad.location,ad.details,ad.quantity].join(" ").toLowerCase();
+  return (!q||hay.includes(q))&&(!loc||ad.location===loc);
+ });
+ if(!filtered.length){box.innerHTML='<div class="empty">'+escapeHtml(t.noAds)+'</div>';return;}
+ box.innerHTML=filtered.map(ad=>{
+  const phone=String(ad.phone||"").replace(/[^\d+]/g,"");
+  const wa=phone.replace(/\D/g,"");
+  return `<article class="ad">
+   <h3>${escapeHtml(ad.material)}</h3>
+   <div class="meta">📍 ${escapeHtml(ad.location)}</div>
+   ${ad.quantity?`<div class="meta">${escapeHtml(t.quantityLabel)}: ${escapeHtml(ad.quantity)}</div>`:""}
+   ${ad.price?`<div class="price">${escapeHtml(t.priceLabel)}: AED ${escapeHtml(ad.price)}</div>`:""}
+   ${ad.details?`<p>${escapeHtml(ad.details)}</p>`:""}
+   <div class="ad-actions">
+    <a class="btn light" style="border:1px solid var(--line)" href="tel:${escapeHtml(phone)}">${escapeHtml(t.call)}</a>
+    <a class="btn primary" href="https://wa.me/${escapeHtml(wa)}" target="_blank" rel="noopener">${escapeHtml(t.whatsapp)}</a>
+   </div>
+  </article>`;
+ }).join("");
+}
+document.getElementById("searchText").addEventListener("input",renderAds);
+document.getElementById("filterLocation").addEventListener("change",renderAds);
+
+async function loadAds(){
+ const box=document.getElementById("ads");
+ box.innerHTML='<div class="empty">'+escapeHtml(translations[currentLang].loading)+'</div>';
+ try{
+  const res=await fetch(SUPABASE_URL+"/rest/v1/scrap_ads?select=id,material,location,quantity,price,details,phone,created_at&status=eq.approved&order=created_at.desc",{headers:{"apikey":SUPABASE_KEY,"Authorization":"Bearer "+SUPABASE_KEY}});
+  if(!res.ok)throw new Error("load failed");
+  allAds=await res.json();
+  renderAds();
+ }catch(e){
+  box.innerHTML='<div class="empty">'+escapeHtml(translations[currentLang].loadError)+'</div>';
+ }
+}
+document.getElementById("refreshAds").addEventListener("click",loadAds);
+
+document.getElementById("scrapForm").addEventListener("submit",async function(e){
+ e.preventDefault();
+ const t=translations[currentLang];
+ const btn=document.getElementById("submitBtn"),status=document.getElementById("formStatus");
+ const data={
+  seller_name:document.getElementById("name").value.trim(),
+  phone:document.getElementById("phone").value.trim(),
+  material:document.getElementById("material").value,
+  location:document.getElementById("location").value,
+  quantity:document.getElementById("quantity").value.trim()||null,
+  price:document.getElementById("price").value.trim()||null,
+  details:document.getElementById("details").value.trim()||null,
+  status:"pending"
+ };
+ if(!data.seller_name||!data.phone||!data.material||!data.location){status.className="status error";status.textContent=t.failed;return;}
+ btn.disabled=true;status.className="status";status.textContent="";
+ try{
+  const res=await fetch(SUPABASE_URL+"/rest/v1/scrap_ads",{method:"POST",headers:{"Content-Type":"application/json","apikey":SUPABASE_KEY,"Authorization":"Bearer "+SUPABASE_KEY,"Prefer":"return=minimal"},body:JSON.stringify(data)});
+  if(!res.ok){const detail=await res.text();throw new Error(detail||"Save failed");}
+  status.className="status success";status.textContent=t.sent;
+  this.reset();
+ }catch(err){
+  status.className="status error";status.textContent=t.failed;
+  console.error("Ad submission error:",err);
+ }finally{btn.disabled=false;}
 });
+
+setLanguage("en");
+loadAds();
 </script>
-
 </body>
 </html>
