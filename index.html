@@ -122,26 +122,14 @@ fetch("https://bmukrleytmnqzqyhlrjz.supabase.co/rest/v1/scrap_ads", {
     "apikey": "sb_publishable_Cd0xdKpEc7ARpLbYyykHog_fNyb_JtR",
     "Authorization": "Bearer sb_publishable_Cd0xdKpEc7ARpLbYyykHog_fNyb_JtR",
     "Prefer": "return=minimal"
-  },
+  
   body: JSON.stringify({
     seller_name: document.getElementById("name").value,
     material: document.getElementById("material").value,
     location: document.getElementById("location").value,
     details: document.getElementById("details").value,
     phone: document.getElementById("phone").value,
-    status: "pending"
-  })
-})
-.then(function(response) {
-  if (!response.ok) {
-    alert("اشتہار محفوظ نہیں ہوا۔ دوبارہ کوشش کریں۔");
-    return;
-  }
-  alert("اشتہار محفوظ ہوگیا!");
-})
-.catch(function(error) {
-  alert("انٹرنیٹ یا کنکشن میں مسئلہ ہے۔");
-});
+    
   body: JSON.stringify({
     seller_name: document.getElementById("name").value,
     material: document.getElementById("material").value,
