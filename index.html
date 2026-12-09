@@ -215,8 +215,9 @@ document.getElementById("scrapForm").addEventListener("submit",async function(e)
   status.className="status success";status.textContent=t.sent;
   this.reset();
  }catch(err){
-  status.className="status error";status.textContent=t.failed;
-  console.error("Ad submission error:",err);
+  status.className="status error";
+status.textContent="Error: "+err.message;
+console.error("Ad submission error:",err);
  }finally{btn.disabled=false;}
 });
 
