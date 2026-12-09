@@ -115,7 +115,23 @@ if(WHATSAPP_NUMBER.includes("X")){
 alert("WhatsApp number needs to be added first.");
 return;
 }
-
+fetch("https://bmukrleytmnqzqyhlrjz.supabase.co/rest/v1/scrap_ads", {
+  method: "POST",
+  headers: {
+    "Content-Type": "application/json",
+    "apikey": "sb_publishable_Cd0xdKpEc7ARpLbYyykHog_fNyb_JtR",
+    "Authorization": "Bearer sb_publishable_Cd0xdKpEc7ARpLbYyykHog_fNyb_JtR",
+    "Prefer": "return=minimal"
+  },
+  body: JSON.stringify({
+    seller_name: document.getElementById("name").value,
+    material: document.getElementById("material").value,
+    location: document.getElementById("location").value,
+    details: document.getElementById("details").value,
+    phone: document.getElementById("phone").value,
+    status: "pending"
+  })
+});
 const message =
 "Scrap Market UAE Inquiry\n"+
 "Name: "+document.getElementById("name").value+"\n"+
