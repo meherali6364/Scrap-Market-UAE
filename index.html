@@ -513,8 +513,18 @@ async function loadAdminAds(existing){
 }
 async function setAdStatus(id,status){
  if(!admin())return say("Admin only.");
- const {error}=await db.from("ads").update({status}).eq("id",id);if(error)return say("Update failed: "+error.message);
- say("Advertisement status updated.");await refreshAdmin();
+ if(!["approved","rejected"].includes(status))return say("Invalid advertisement status.");
+ const action=status==="approved"?"approve":"reject";
+ if(!confirm("Are you sure you want to "+action+" this advertisement?"))return;
+ const buttons=el("adminAds").querySelectorAll("button");
+ buttons.forEach(b=>b.disabled=true);
+ const {data,error}=await db.from("ads").update({status}).eq("id",id).select("id").maybeSingle();
+ if(error){buttons.forEach(b=>b.disabled=false);return say("Could not update advertisement: "+error.message);}
+ if(!data){buttons.forEach(b=>b.disabled=false);return say("No advertisement was updated. Check the Supabase admin UPDATE policy and permissions.");}
+ say(status==="approved"?"Advertisement approved and published.":"Advertisement rejected.");
+ await refreshAdmin();
+ await loadHomeAds();
+ await loadBrowseAds();
 }
 async function removeAd(id){
  if(!admin()||!confirm("Permanently delete this advertisement?"))return;
