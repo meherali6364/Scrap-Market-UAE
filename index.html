@@ -427,7 +427,8 @@ async function loadBrowseAds(){
 function renderBrowse(){
  const q=(el("searchText").value||"").toLowerCase(),cat=el("categoryFilter").value,loc=el("locationFilter").value;
  const items=approvedAds.filter(a=>(!cat||a.category===cat)&&(!loc||(a.location||"").toLowerCase().includes(loc.toLowerCase()))&&(!q||[a.title,a.description,a.category,a.location].join(" ").toLowerCase().includes(q)));
- const scrapItems=approvedScrapAds.filter(a=>(!cat||String(a.material||"").toLowerCase().includes(cat.toLowerCase()))&&(!loc||(a.location||"").toLowerCase().includes(loc.toLowerCase()))&&(!q||[a.material,a.details,a.seller_name,a.location,a.quantity].join(" ").toLowerCase().includes(q)));
+ const wantedCategory=cat.toLowerCase().replace("aluminium","aluminum");
+ const scrapItems=approvedScrapAds.filter(a=>{const material=String(a.material||"").toLowerCase().replace("aluminium","aluminum");return (!cat||cat==="Scrap Metal"||material.includes(wantedCategory))&&(!loc||(a.location||"").toLowerCase().includes(loc.toLowerCase()))&&(!q||[a.material,a.details,a.seller_name,a.location,a.quantity].join(" ").toLowerCase().includes(q));});
  const cards=[...items.map(a=>adCard(a)),...scrapItems.map(scrapPublicCard)];
  el("browseAds").innerHTML=cards.length?cards.join(""):"<p class='hint'>No matching approved advertisements found.</p>";
 }
