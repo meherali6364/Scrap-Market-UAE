@@ -346,14 +346,17 @@ te:{
 };
 for (const code of Object.keys(EXTRA_LANG_TEXT)) Object.assign(LANG_TEXT[code], EXTRA_LANG_TEXT[code]);
 
-const BASE_TEXT = new Map();
+const BASE_TEXT = new WeakMap();
 let activeLanguage="en";
+let languageObserver=null;
 function setLanguage(lang){
- activeLanguage=lang;
- const dict=LANG_TEXT[lang]||{};
- document.documentElement.lang=lang;
- document.documentElement.dir=lang==="ar"||lang==="ur"?"rtl":"ltr";
- document.body.style.textAlign=(lang==="ar"||lang==="ur")?"right":"left";
+ activeLanguage=LANG_TEXT[lang]||lang==="en"?lang:"en";
+ const selectedLanguage=activeLanguage;
+ const dict=LANG_TEXT[selectedLanguage]||{};
+ if(languageObserver)languageObserver.disconnect();
+ document.documentElement.lang=selectedLanguage;
+ document.documentElement.dir=selectedLanguage==="ar"||selectedLanguage==="ur"?"rtl":"ltr";
+ document.body.style.textAlign=(selectedLanguage==="ar"||selectedLanguage==="ur")?"right":"left";
  const walker=document.createTreeWalker(document.body,NodeFilter.SHOW_TEXT);
  while(walker.nextNode()){
   const node=walker.currentNode;
@@ -361,37 +364,47 @@ function setLanguage(lang){
   const base=BASE_TEXT.get(node);
   const original=base.trim();
   if(!original)continue;
-  const translated=lang==="en"?original:(dict[original]||original);
+  const translated=selectedLanguage==="en"?original:(dict[original]||original);
   const start=base.indexOf(original);
-  node.nodeValue=base.slice(0,start)+translated+base.slice(start+original.length);
+  const nextValue=base.slice(0,start)+translated+base.slice(start+original.length);
+  if(node.nodeValue!==nextValue)node.nodeValue=nextValue;
  }
- document.querySelectorAll("input[placeholder],textarea[placeholder]").forEach(el=>{
-  if(!el.dataset.originalPlaceholder)el.dataset.originalPlaceholder=el.placeholder;
-  const original=el.dataset.originalPlaceholder;
-  el.placeholder=lang==="en"?original:(dict[original]||original);
+ document.querySelectorAll("input[placeholder],textarea[placeholder]").forEach(field=>{
+  if(!field.dataset.originalPlaceholder)field.dataset.originalPlaceholder=field.placeholder;
+  const original=field.dataset.originalPlaceholder;
+  const nextValue=selectedLanguage==="en"?original:(dict[original]||original);
+  if(field.placeholder!==nextValue)field.placeholder=nextValue;
  });
  document.querySelectorAll("select option").forEach(opt=>{
   if(!opt.dataset.originalText)opt.dataset.originalText=opt.textContent;
   const original=opt.dataset.originalText;
-  const translatedOption=lang==="en"?original:(dict[original]||original);
-  if(opt.textContent!==translatedOption)opt.textContent=translatedOption;
+  const translatedOption=selectedLanguage==="en"?original:(dict[original]||original);
+  if(opt.firstChild&&opt.firstChild.nodeType===Node.TEXT_NODE){
+   if(opt.firstChild.nodeValue!==translatedOption)opt.firstChild.nodeValue=translatedOption;
+  }else if(opt.textContent!==translatedOption){opt.textContent=translatedOption;}
  });
- document.querySelectorAll("[aria-label], [title]").forEach(el=>{
-  if(el.hasAttribute("aria-label")){
-   if(!el.dataset.originalAriaLabel)el.dataset.originalAriaLabel=el.getAttribute("aria-label");
-   const original=el.dataset.originalAriaLabel;
-   el.setAttribute("aria-label",lang==="en"?original:(dict[original]||original));
+ document.querySelectorAll("[aria-label], [title]").forEach(field=>{
+  if(field.hasAttribute("aria-label")){
+   if(!field.dataset.originalAriaLabel)field.dataset.originalAriaLabel=field.getAttribute("aria-label");
+   const original=field.dataset.originalAriaLabel;
+   const nextValue=selectedLanguage==="en"?original:(dict[original]||original);
+   if(field.getAttribute("aria-label")!==nextValue)field.setAttribute("aria-label",nextValue);
   }
-  if(el.hasAttribute("title")){
-   if(!el.dataset.originalTitle)el.dataset.originalTitle=el.getAttribute("title");
-   const original=el.dataset.originalTitle;
-   el.setAttribute("title",lang==="en"?original:(dict[original]||original));
+  if(field.hasAttribute("title")){
+   if(!field.dataset.originalTitle)field.dataset.originalTitle=field.getAttribute("title");
+   const original=field.dataset.originalTitle;
+   const nextValue=selectedLanguage==="en"?original:(dict[original]||original);
+   if(field.getAttribute("title")!==nextValue)field.setAttribute("title",nextValue);
   }
  });
- localStorage.setItem("scrapMarketLanguage",lang);
- const picker=document.getElementById("languageSelect");if(picker&&picker.value!==lang)picker.value=lang;
+ localStorage.setItem("scrapMarketLanguage",selectedLanguage);
+ const picker=document.getElementById("languageSelect");if(picker&&picker.value!==selectedLanguage)picker.value=selectedLanguage;
+ if(languageObserver)languageObserver.observe(document.body,{childList:true,subtree:true});
 }
-new MutationObserver(records=>{if(records.some(r=>r.addedNodes.length))setLanguage(activeLanguage)}).observe(document.body,{childList:true,subtree:true});
+languageObserver=new MutationObserver(records=>{
+ if(records.some(record=>record.addedNodes&&record.addedNodes.length))setLanguage(activeLanguage);
+});
+languageObserver.observe(document.body,{childList:true,subtree:true});
 
 const SUPABASE_URL="https://bmukrleytmnqzqyhlrjz.supabase.co";
 const SUPABASE_KEY="sb_publishable_Cd0xdKpEc7ARpLbYyykHog_fNyb_JtR";
