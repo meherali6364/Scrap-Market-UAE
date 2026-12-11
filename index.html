@@ -138,7 +138,7 @@ footer{background:var(--green);color:#fff;text-align:center;padding:24px 15px;fo
     </div>
     <button id="logoutBtn" class="btn red hidden" onclick="logout()">Sign Out</button>
   </div>
-  <div class="panel"><h2 class="section-title">My Advertisements</h2><div id="myAds"><p class="hint">Sign in to see your ads.</p></div></div>
+  <div class="panel"><h2 class="section-title">My Advertisements</h2><div id="sellerExpiryNotice"></div><div id="myAds"><p class="hint">Sign in to see your ads.</p></div></div>
 </section>
 
 <section class="page" id="page-admin">
@@ -1865,9 +1865,17 @@ function renderBrowse(){
  el("browseAds").innerHTML=cards.length?cards.join(""):"<p class='hint'>No matching approved advertisements found.</p>";
 }
 async function loadMyAds(){
- if(!user){el("myAds").innerHTML="<p class='hint'>Sign in to see your advertisements.</p>";return}
+ if(!user){el("sellerExpiryNotice").innerHTML="";el("myAds").innerHTML="<p class='hint'>Sign in to see your advertisements.</p>";return}
  const {data,error}=await db.from("ads").select("id,user_id,title,category,description,price,contact_phone,location,image_url,video_url,media_type,status,created_at,expires_at").eq("user_id",user.id).order("created_at",{ascending:false});
- el("myAds").innerHTML=error?`<p class="hint">${safe(error.message)}</p>`:(data?.length?`<div class="grid">${data.map(a=>adCard(a)).join("")}</div>`:"<p class='hint'>You have not posted any advertisements yet.</p>");
+ if(error){el("sellerExpiryNotice").innerHTML="";el("myAds").innerHTML=`<p class="hint">${safe(error.message)}</p>`;return}
+ const ads=data||[],now=Date.now();
+ const expiring=ads.filter(a=>a.status==="approved"&&a.expires_at&&new Date(a.expires_at).getTime()>now&&new Date(a.expires_at).getTime()<=now+3*86400000);
+ const expired=ads.filter(a=>a.status==="approved"&&a.expires_at&&new Date(a.expires_at).getTime()<=now);
+ const notices=[];
+ if(expiring.length)notices.push("<div class='notice'>⏳ <strong>Expiry reminder:</strong> "+expiring.length+" approved advertisement(s) will expire within 3 days. Please prepare to renew them.</div>");
+ if(expired.length)notices.push("<div class='notice red'>⚠️ <strong>Expired advertisements:</strong> "+expired.length+" approved advertisement(s) have expired and are hidden from public listings. Use the Renew for 15 days button on each expired ad to publish it again.</div>");
+ el("sellerExpiryNotice").innerHTML=notices.join("");
+ el("myAds").innerHTML=ads.length?`<div class="grid">${ads.map(a=>adCard(a)).join("")}</div>`:"<p class='hint'>You have not posted any advertisements yet.</p>";
 }
 const forbidden=["car rental","rent a car","vehicle rental","property for rent","house for rent","apartment for rent","real estate","clothing business","garments","restaurant","used car for sale","car for sale","selling my car","normal car sale"];
 function policyCheck(title,description,category){
