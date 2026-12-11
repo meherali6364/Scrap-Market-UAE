@@ -331,19 +331,34 @@ function setLanguage(lang){
  while(walker.nextNode()){
   const node=walker.currentNode;
   if(!BASE_TEXT.has(node))BASE_TEXT.set(node,node.nodeValue);
-  const original=BASE_TEXT.get(node).trim();
+  const base=BASE_TEXT.get(node);
+  const original=base.trim();
   if(!original)continue;
-  const translated=dict[original];
-  if(translated)node.nodeValue=node.nodeValue.replace(original,translated);
-  else if(lang==="en")node.nodeValue=BASE_TEXT.get(node);
+  const translated=lang==="en"?original:(dict[original]||original);
+  const start=base.indexOf(original);
+  node.nodeValue=base.slice(0,start)+translated+base.slice(start+original.length);
  }
  document.querySelectorAll("input[placeholder],textarea[placeholder]").forEach(el=>{
   if(!el.dataset.originalPlaceholder)el.dataset.originalPlaceholder=el.placeholder;
-  el.placeholder=lang==="en"?el.dataset.originalPlaceholder:(dict[el.dataset.originalPlaceholder]||el.dataset.originalPlaceholder);
+  const original=el.dataset.originalPlaceholder;
+  el.placeholder=lang==="en"?original:(dict[original]||original);
  });
  document.querySelectorAll("select option").forEach(opt=>{
   if(!opt.dataset.originalText)opt.dataset.originalText=opt.textContent;
-  const translatedOption=lang==="en"?opt.dataset.originalText:(dict[opt.dataset.originalText]||opt.dataset.originalText);if(opt.textContent!==translatedOption)opt.textContent=translatedOption;
+  const original=opt.dataset.originalText;
+  opt.textContent=lang==="en"?original:(dict[original]||original);
+ });
+ document.querySelectorAll("[aria-label], [title]").forEach(el=>{
+  if(el.hasAttribute("aria-label")){
+   if(!el.dataset.originalAriaLabel)el.dataset.originalAriaLabel=el.getAttribute("aria-label");
+   const original=el.dataset.originalAriaLabel;
+   el.setAttribute("aria-label",lang==="en"?original:(dict[original]||original));
+  }
+  if(el.hasAttribute("title")){
+   if(!el.dataset.originalTitle)el.dataset.originalTitle=el.getAttribute("title");
+   const original=el.dataset.originalTitle;
+   el.setAttribute("title",lang==="en"?original:(dict[original]||original));
+  }
  });
  localStorage.setItem("scrapMarketLanguage",lang);
  const picker=document.getElementById("languageSelect");if(picker&&picker.value!==lang)picker.value=lang;
