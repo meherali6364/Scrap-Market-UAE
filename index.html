@@ -5,280 +5,192 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <meta name="theme-color" content="#123d32">
-<meta name="description" content="Scrap Market UAE - Buy and sell scrap, recyclable materials, vehicle parts and used goods across UAE.">
+<meta name="description" content="Scrap Market UAE - Buy and sell scrap, recyclable materials, vehicle parts and used goods.">
 <title>Scrap Market UAE</title>
-
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 
 <style>
-:root {
-  --green:#123d32;
-  --green2:#1d604d;
-  --gold:#f4b942;
-  --light:#f4f7f5;
-  --white:#fff;
-  --text:#202b26;
-  --muted:#68766f;
-  --border:#e0e8e3;
+:root{
+--green:#123d32;--green2:#1d604d;--gold:#f4b942;
+--light:#f4f7f5;--white:#fff;--text:#202b26;
+--muted:#68766f;--border:#e0e8e3;
 }
 *{box-sizing:border-box}
-body{
-  margin:0;
-  font-family:Arial,sans-serif;
-  background:var(--light);
-  color:var(--text);
-}
-header{
-  background:var(--green);
-  color:white;
-  padding:16px;
-}
-.top{
-  max-width:1100px;
-  margin:auto;
-  display:flex;
-  align-items:center;
-  justify-content:space-between;
-  gap:12px;
-  flex-wrap:wrap;
-}
+body{margin:0;font-family:Arial,sans-serif;background:var(--light);color:var(--text)}
+header{background:var(--green);color:white;padding:16px}
+.top{max-width:1100px;margin:auto;display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
 .logo{font-size:23px;font-weight:bold}
 .logo span{color:var(--gold)}
 nav{display:flex;gap:8px;flex-wrap:wrap}
-button,.btn{
-  border:0;
-  border-radius:8px;
-  padding:11px 15px;
-  cursor:pointer;
-  font-weight:bold;
-  text-decoration:none;
-  display:inline-block;
-}
+button,.btn{border:0;border-radius:8px;padding:11px 15px;cursor:pointer;font-weight:bold;text-decoration:none;display:inline-block}
 nav button{background:#ffffff20;color:white}
 .primary{background:var(--gold);color:#17251e}
 .green{background:var(--green2);color:white}
 .lightbtn{background:#edf3ef;color:var(--green)}
 .danger{background:#ffe8e8;color:#a32121}
 main{max-width:1100px;margin:22px auto;padding:0 14px}
-.hero{
-  background:linear-gradient(120deg,#123d32,#267357);
-  color:white;
-  border-radius:16px;
-  padding:30px 22px;
-  margin-bottom:20px;
-}
+.hero{background:linear-gradient(120deg,#123d32,#267357);color:white;border-radius:16px;padding:30px 22px;margin-bottom:20px}
 .hero h1{font-size:30px;margin:0 0 12px}
 .hero p{line-height:1.6;color:#e1eee7}
 .searchbar{display:flex;gap:8px;margin-top:18px}
-input,select,textarea{
-  width:100%;
-  padding:12px;
-  border:1px solid var(--border);
-  border-radius:8px;
-  font-size:15px;
-  background:white;
-  margin:6px 0 12px;
-}
+input,select,textarea{width:100%;padding:12px;border:1px solid var(--border);border-radius:8px;font-size:15px;background:white;margin:6px 0 12px}
 textarea{min-height:90px;resize:vertical}
 .searchbar input{margin:0}
-.section{
-  background:white;
-  padding:18px;
-  border-radius:12px;
-  margin:18px 0;
-  border:1px solid var(--border);
-}
+.section{background:white;padding:18px;border-radius:12px;margin:18px 0;border:1px solid var(--border)}
 .section h2{margin-top:0;color:var(--green)}
-.grid{
-  display:grid;
-  grid-template-columns:repeat(auto-fill,minmax(230px,1fr));
-  gap:15px;
-}
-.ad{
-  background:white;
-  border:1px solid var(--border);
-  border-radius:12px;
-  overflow:hidden;
-}
-.ad img{
-  width:100%;
-  height:165px;
-  object-fit:cover;
-  background:#e8eeea;
-}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:15px}
+.ad{background:white;border:1px solid var(--border);border-radius:12px;overflow:hidden}
+.ad img,.ad video{width:100%;max-height:240px;object-fit:cover;background:#e8eeea}
 .adbody{padding:14px}
 .ad h3{margin:4px 0 8px}
 .price{font-size:19px;color:var(--green);font-weight:bold}
 .meta{font-size:13px;color:var(--muted);line-height:1.7}
 .adbody button{margin-top:8px}
 .hidden{display:none!important}
-.notice{
-  padding:12px;
-  border-radius:8px;
-  margin:10px 0;
-  background:#eef5f0;
-  color:var(--green);
-}
+.notice{padding:12px;border-radius:8px;margin:10px 0;background:#eef5f0;color:var(--green)}
 .error{background:#fff0f0;color:#a32121}
 .row{display:flex;gap:10px;flex-wrap:wrap}
-.row>*{flex:1}
-footer{
-  background:var(--green);
-  color:white;
-  text-align:center;
-  padding:25px 12px;
-  margin-top:35px;
-  line-height:1.8;
-}
+.row>*{flex:1;min-width:0}
+footer{background:var(--green);color:white;text-align:center;padding:25px 12px;margin-top:35px;line-height:1.8}
 .small{font-size:13px;color:var(--muted)}
 hr{border:0;border-top:1px solid var(--border);margin:18px 0}
-#chatMessages{
-  height:260px;
-  overflow-y:auto;
-  border:1px solid var(--border);
-  border-radius:8px;
-  padding:10px;
-  background:#f8faf8;
-}
-.message{
-  background:#e4f2e9;
-  padding:9px 12px;
-  border-radius:10px;
-  margin:7px 0;
-  max-width:85%;
-  overflow-wrap:anywhere;
-}
+#chatMessages{height:280px;overflow-y:auto;border:1px solid var(--border);border-radius:8px;padding:10px;background:#f8faf8}
+.message{background:#e4f2e9;padding:9px 12px;border-radius:10px;margin:7px 0;max-width:85%;overflow-wrap:anywhere}
 .mine{background:#dce8f8;margin-left:auto}
+.file-note{font-size:13px;color:var(--muted);margin-top:-7px;margin-bottom:12px}
+.inbox-item{padding:13px;border:1px solid var(--border);border-radius:9px;margin:8px 0;cursor:pointer}
+.inbox-item:hover{background:#f4f7f5}
 @media(max-width:600px){
-  .hero h1{font-size:24px}
-  .searchbar{flex-direction:column}
-  .top{align-items:flex-start}
-  nav{width:100%}
-  nav button{flex:1}
+.hero h1{font-size:24px}.searchbar{flex-direction:column}
+.top{align-items:flex-start}nav{width:100%}nav button{flex:1}
 }
 </style>
 </head>
 
 <body>
-
 <header>
-  <div class="top">
-    <div class="logo">Scrap <span>Market UAE</span></div>
-    <nav>
-      <button onclick="goTo('adsSection')">Browse Ads</button>
-      <button onclick="goTo('postSection')">Post Ad</button>
-      <button onclick="goTo('accountSection')">My Account</button>
-    </nav>
-  </div>
+<div class="top">
+<div class="logo">Scrap <span>Market UAE</span></div>
+<nav>
+<button onclick="goTo('adsSection')">Browse Ads</button>
+<button onclick="goTo('postSection')">Post Ad</button>
+<button onclick="goTo('accountSection')">My Account</button>
+<button onclick="showInbox()">Messages</button>
+</nav>
+</div>
 </header>
 
 <main>
-
 <section class="hero">
-  <h1>UAE Scrap & Used Goods Marketplace</h1>
-  <p>Buy and sell scrap materials, recyclable items, vehicle spare parts and used goods across the UAE.</p>
-  <div class="searchbar">
-    <input id="searchInput" placeholder="Search scrap, copper, aluminum, parts...">
-    <button class="primary" onclick="loadAds()">Search</button>
-  </div>
+<h1>UAE Scrap & Used Goods Marketplace</h1>
+<p>Buy and sell scrap materials, recyclable items, vehicle spare parts and used goods across the UAE.</p>
+<div class="searchbar">
+<input id="searchInput" placeholder="Search scrap, copper, aluminum, parts...">
+<button class="primary" onclick="loadAds()">Search</button>
+</div>
 </section>
 
 <section class="section" id="accountSection">
-  <h2>My Account</h2>
-  <div id="userInfo" class="notice hidden"></div>
-
-  <div id="loginArea">
-    <p class="small">Sign in with your mobile number or Google account.</p>
-    <label>Mobile number (with country code)</label>
-    <input id="phoneInput" placeholder="+9715XXXXXXXX" type="tel">
-    <button class="green" onclick="sendOTP()">Send OTP</button>
-
-    <div id="otpArea" class="hidden">
-      <label>Enter OTP code</label>
-      <input id="otpInput" placeholder="Enter verification code">
-      <button class="primary" onclick="verifyOTP()">Verify OTP</button>
-    </div>
-
-    <hr>
-    <button class="lightbtn" onclick="googleLogin()">Continue with Google</button>
-  </div>
-
-  <button id="logoutBtn" class="danger hidden" onclick="logout()">Log Out</button>
-  <div id="authMessage" class="small"></div>
+<h2>My Account</h2>
+<div id="userInfo" class="notice hidden"></div>
+<div id="loginArea">
+<p class="small">Sign in with your mobile number or Google account.</p>
+<label>Mobile number (with country code)</label>
+<input id="phoneInput" placeholder="+9715XXXXXXXX" type="tel">
+<button class="green" onclick="sendOTP()">Send OTP</button>
+<div id="otpArea" class="hidden">
+<label>Enter OTP code</label>
+<input id="otpInput" placeholder="Enter verification code">
+<button class="primary" onclick="verifyOTP()">Verify OTP</button>
+</div>
+<hr>
+<button class="lightbtn" onclick="googleLogin()">Continue with Google</button>
+</div>
+<button id="logoutBtn" class="danger hidden" onclick="logout()">Log Out</button>
+<div id="authMessage" class="small"></div>
 </section>
 
 <section class="section" id="postSection">
-  <h2>Post a Free Advertisement</h2>
-  <p class="small">Please sign in before posting an advertisement. All new ads require approval.</p>
+<h2>Post a Free Advertisement</h2>
+<p class="small">Please sign in before posting. All new ads require approval.</p>
+<form id="adForm">
+<label>Ad title</label>
+<input id="adTitle" required maxlength="100" placeholder="Example: Copper Scrap for Sale">
 
-  <form id="adForm">
-    <label>Ad title</label>
-    <input id="adTitle" required maxlength="100" placeholder="Example: Copper Scrap for Sale">
+<label>Category</label>
+<select id="adCategory" required>
+<option value="">Select category</option>
+<option value="Scrap Metal">Scrap Metal</option>
+<option value="Aluminum">Aluminum</option>
+<option value="Copper">Copper</option>
+<option value="Iron">Iron</option>
+<option value="Batteries">Batteries</option>
+<option value="Scrap Vehicles">Scrap Vehicles</option>
+<option value="Vehicle Parts">Vehicle Parts / Spare Parts</option>
+<option value="Used Goods">Other Used Goods</option>
+</select>
 
-    <label>Category</label>
-    <select id="adCategory" required>
-      <option value="">Select category</option>
-      <option value="Scrap Metal">Scrap Metal</option>
-      <option value="Aluminum">Aluminum</option>
-      <option value="Copper">Copper</option>
-      <option value="Iron">Iron</option>
-      <option value="Batteries">Batteries</option>
-      <option value="Scrap Vehicles">Scrap Vehicles</option>
-      <option value="Vehicle Parts">Vehicle Parts / Spare Parts</option>
-      <option value="Used Goods">Other Used Goods</option>
-    </select>
+<label>Description</label>
+<textarea id="adDescription" required maxlength="2000" placeholder="Describe your item, condition and quantity..."></textarea>
 
-    <label>Description</label>
-    <textarea id="adDescription" required maxlength="2000" placeholder="Describe your item, condition and quantity..."></textarea>
+<div class="row">
+<div>
+<label>Price (AED)</label>
+<input id="adPrice" type="number" min="0" placeholder="Price">
+</div>
+<div>
+<label>Location in UAE</label>
+<input id="adLocation" required placeholder="Example: Kalba, Fujairah">
+</div>
+</div>
 
-    <div class="row">
-      <div>
-        <label>Price (AED)</label>
-        <input id="adPrice" type="number" min="0" placeholder="Price">
-      </div>
-      <div>
-        <label>Location in UAE</label>
-        <input id="adLocation" required placeholder="Example: Kalba, Fujairah">
-      </div>
-    </div>
+<label>Contact mobile number</label>
+<input id="adPhone" required type="tel" placeholder="+971...">
 
-    <label>Contact mobile number</label>
-    <input id="adPhone" required type="tel" placeholder="+971...">
+<label>Upload photo from phone gallery</label>
+<input id="adImageFile" type="file" accept="image/*">
+<div class="file-note">Select a photo directly from your phone.</div>
 
-    <label>Image URL (optional)</label>
-    <input id="adImage" type="url" placeholder="https://example.com/image.jpg">
+<label>Upload video from phone gallery</label>
+<input id="adVideoFile" type="file" accept="video/*">
+<div class="file-note">Maximum upload size: 45 MB per file.</div>
 
-    <button class="primary" type="submit">Submit Advertisement</button>
-  </form>
-  <div id="adMessage" class="small"></div>
+<button class="primary" id="submitAdBtn" type="submit">Submit Advertisement</button>
+</form>
+<div id="adMessage" class="small"></div>
 </section>
 
 <section class="section" id="adsSection">
-  <h2>Latest Advertisements</h2>
-  <p class="small">Only approved advertisements are displayed here.</p>
-  <div id="adsMessage" class="small">Loading advertisements...</div>
-  <div class="grid" id="adsGrid"></div>
+<h2>Latest Advertisements</h2>
+<p class="small">Only approved advertisements are displayed here.</p>
+<div id="adsMessage" class="small">Loading advertisements...</div>
+<div class="grid" id="adsGrid"></div>
+</section>
+
+<section class="section hidden" id="inboxSection">
+<h2>My Messages</h2>
+<div id="inboxList"></div>
+<button class="lightbtn" onclick="closeInbox()">Close Messages</button>
 </section>
 
 <section class="section hidden" id="chatSection">
-  <h2>Messages</h2>
-  <p id="chatTitle" class="small"></p>
-  <div id="chatMessages"></div>
-  <form id="messageForm">
-    <textarea id="messageText" required maxlength="2000" placeholder="Write your message..."></textarea>
-    <button class="green" type="submit">Send Message</button>
-    <button class="lightbtn" type="button" onclick="closeChat()">Close</button>
-  </form>
-  <div id="chatMessageStatus" class="small"></div>
+<h2>Messages</h2>
+<p id="chatTitle" class="small"></p>
+<div id="chatMessages"></div>
+<form id="messageForm">
+<textarea id="messageText" required maxlength="2000" placeholder="Write your message..."></textarea>
+<button class="green" type="submit">Send Message</button>
+<button class="lightbtn" type="button" onclick="closeChat()">Close</button>
+</form>
+<div id="chatMessageStatus" class="small"></div>
 </section>
-
 </main>
 
 <footer>
-  <strong>Scrap Market UAE</strong><br>
-  Buy and Sell Scrap Across the United Arab Emirates<br>
-  <a style="color:#f4b942" href="https://wa.me/971569649056" target="_blank">Contact us on WhatsApp</a>
-  <p class="small" style="color:#dce9e1">© 2026 Scrap Market UAE. All rights reserved.</p>
+<strong>Scrap Market UAE</strong><br>
+Buy and Sell Scrap Across the United Arab Emirates<br>
+<a style="color:#f4b942" href="https://wa.me/971569649056" target="_blank" rel="noopener">Contact us on WhatsApp</a>
+<p class="small" style="color:#dce9e1">© 2026 Scrap Market UAE. All rights reserved.</p>
 </footer>
 
 <script>
@@ -287,357 +199,476 @@ hr{border:0;border-top:1px solid var(--border);margin:18px 0}
 /* SUPABASE CONNECTION */
 const SUPABASE_URL = "https://bmukrleytmnqzqyhlrjz.supabase.co";
 const SUPABASE_ANON_KEY = "sb_publishable_Cd0xdKpEc7ARpLbYyykHog_fNyb_JtR";
+const BUCKET = "market-media";
 
-const db = window.supabase.createClient(
-  SUPABASE_URL,
-  SUPABASE_ANON_KEY
-);
+const db = window.supabase.createClient(SUPABASE_URL,SUPABASE_ANON_KEY);
 
 let currentUser = null;
 let activeAd = null;
+let activeOtherUserId = null;
 let messageChannel = null;
 
 function goTo(id){
-  document.getElementById(id).scrollIntoView({behavior:"smooth"});
+document.getElementById(id).scrollIntoView({behavior:"smooth"});
 }
 
 function showMessage(id,text,isError=false){
-  const el=document.getElementById(id);
-  el.textContent=text;
-  el.className=isError?"notice error":"notice";
-}
-
-async function checkUser(){
-  const {data,error}=await db.auth.getSession();
-
-  if(error){
-    console.error(error);
-  }
-
-  currentUser=data.session?.user || null;
-  updateAccountUI();
+const el=document.getElementById(id);
+el.textContent=text;
+el.className=isError?"notice error":"notice";
 }
 
 function updateAccountUI(){
-  const loginArea=document.getElementById("loginArea");
-  const userInfo=document.getElementById("userInfo");
-  const logoutBtn=document.getElementById("logoutBtn");
+const loginArea=document.getElementById("loginArea");
+const userInfo=document.getElementById("userInfo");
+const logoutBtn=document.getElementById("logoutBtn");
 
-  if(currentUser){
-    loginArea.classList.add("hidden");
-    userInfo.classList.remove("hidden");
-    logoutBtn.classList.remove("hidden");
-    userInfo.textContent="Logged in: "+(currentUser.phone || currentUser.email || "Your account");
-  }else{
-    loginArea.classList.remove("hidden");
-    userInfo.classList.add("hidden");
-    logoutBtn.classList.add("hidden");
-  }
+if(currentUser){
+loginArea.classList.add("hidden");
+userInfo.classList.remove("hidden");
+logoutBtn.classList.remove("hidden");
+userInfo.textContent="Logged in: "+(currentUser.phone||currentUser.email||"Your account");
+}else{
+loginArea.classList.remove("hidden");
+userInfo.classList.add("hidden");
+logoutBtn.classList.add("hidden");
+}
 }
 
-async function sendOTP(){
-  const phone=document.getElementById("phoneInput").value.trim();
-
-  if(!phone.startsWith("+")){
-    showMessage("authMessage","Please enter your number with country code, for example +971...",true);
-    return;
-  }
-
-  showMessage("authMessage","Sending verification code...");
-
-  const {error}=await db.auth.signInWithOtp({phone});
-
-  if(error){
-    showMessage("authMessage",error.message,true);
-    return;
-  }
-
-  document.getElementById("otpArea").classList.remove("hidden");
-  showMessage("authMessage","OTP sent. Please check your phone.");
-}
-
-async function verifyOTP(){
-  const phone=document.getElementById("phoneInput").value.trim();
-  const token=document.getElementById("otpInput").value.trim();
-
-  const {data,error}=await db.auth.verifyOtp({
-    phone,
-    token,
-    type:"sms"
-  });
-
-  if(error){
-    showMessage("authMessage",error.message,true);
-    return;
-  }
-
-  currentUser=data.user;
-  updateAccountUI();
-  showMessage("authMessage","You are now logged in.");
-  loadAds();
-}
-
-async function googleLogin(){
-  const {error}=await db.auth.signInWithOAuth({
-    provider:"google",
-    options:{
-      redirectTo:window.location.origin+window.location.pathname
-    }
-  });
-
-  if(error){
-    showMessage("authMessage",error.message,true);
-  }
-}
-
-async function logout(){
-  const {error}=await db.auth.signOut();
-
-  if(error){
-    showMessage("authMessage",error.message,true);
-    return;
-  }
-
-  currentUser=null;
-  updateAccountUI();
-  closeChat();
-  showMessage("authMessage","You have logged out.");
+async function checkUser(){
+const {data,error}=await db.auth.getSession();
+if(error)console.error(error);
+currentUser=data.session?.user||null;
+updateAccountUI();
 }
 
 db.auth.onAuthStateChange((_event,session)=>{
-  currentUser=session?.user || null;
-  updateAccountUI();
+currentUser=session?.user||null;
+updateAccountUI();
 });
 
-/* LOAD APPROVED ADS */
-async function loadAds(){
-  const grid=document.getElementById("adsGrid");
-  const status=document.getElementById("adsMessage");
-  const search=document.getElementById("searchInput").value.trim();
-
-  status.textContent="Loading...";
-  grid.innerHTML="";
-
-  let query=db.from("ads")
-    .select("*")
-    .eq("status","approved")
-    .order("created_at",{ascending:false})
-    .limit(100);
-
-  if(search){
-    query=query.or(
-      "title.ilike.%"+search+"%,description.ilike.%"+search+"%,category.ilike.%"+search+"%,location.ilike.%"+search+"%"
-    );
-  }
-
-  const {data,error}=await query;
-
-  if(error){
-    status.textContent="Could not load advertisements. Database setup may still be required.";
-    console.error(error);
-    return;
-  }
-
-  if(!data || data.length===0){
-    status.textContent="No approved advertisements found.";
-    return;
-  }
-
-  status.textContent=data.length+" advertisement(s) found.";
-
-  data.forEach(ad=>{
-    const card=document.createElement("article");
-    card.className="ad";
-
-    const image=document.createElement("img");
-    image.src=ad.image_url || "https://placehold.co/600x400?text=Scrap+Market+UAE";
-    image.alt=ad.title || "Advertisement";
-    image.onerror=()=>{image.src="https://placehold.co/600x400?text=Scrap+Market+UAE";};
-
-    const body=document.createElement("div");
-    body.className="adbody";
-
-    const title=document.createElement("h3");
-    title.textContent=ad.title || "Advertisement";
-
-    const category=document.createElement("div");
-    category.className="meta";
-    category.textContent=ad.category || "";
-
-    const description=document.createElement("p");
-    description.textContent=(ad.description || "").slice(0,130);
-
-    const price=document.createElement("div");
-    price.className="price";
-    price.textContent=ad.price ? "AED "+ad.price : "Price on request";
-
-    const location=document.createElement("div");
-    location.className="meta";
-    location.textContent="Location: "+(ad.location || "UAE");
-
-    const contact=document.createElement("a");
-    contact.className="btn lightbtn";
-    contact.href="https://wa.me/"+String(ad.contact_phone || "").replace(/\D/g,"");
-    contact.target="_blank";
-    contact.rel="noopener";
-    contact.textContent="WhatsApp";
-
-    const chat=document.createElement("button");
-    chat.className="green";
-    chat.textContent="Message Seller";
-    chat.onclick=()=>openChat(ad);
-
-    body.append(title,category,description,price,location,contact,chat);
-    card.append(image,body);
-    grid.append(card);
-  });
+/* LOGIN */
+async function sendOTP(){
+const phone=document.getElementById("phoneInput").value.trim();
+if(!phone.startsWith("+")){
+showMessage("authMessage","Enter your number with country code, for example +971...",true);
+return;
+}
+showMessage("authMessage","Sending verification code...");
+const {error}=await db.auth.signInWithOtp({phone});
+if(error){showMessage("authMessage",error.message,true);return;}
+document.getElementById("otpArea").classList.remove("hidden");
+showMessage("authMessage","OTP sent. Please check your phone.");
 }
 
-/* POST NEW AD */
+async function verifyOTP(){
+const phone=document.getElementById("phoneInput").value.trim();
+const token=document.getElementById("otpInput").value.trim();
+const {data,error}=await db.auth.verifyOtp({phone,token,type:"sms"});
+if(error){showMessage("authMessage",error.message,true);return;}
+currentUser=data.user;
+updateAccountUI();
+showMessage("authMessage","You are now logged in.");
+loadAds();
+}
+
+async function googleLogin(){
+const {error}=await db.auth.signInWithOAuth({
+provider:"google",
+options:{redirectTo:window.location.origin+window.location.pathname}
+});
+if(error)showMessage("authMessage",error.message,true);
+}
+
+async function logout(){
+const {error}=await db.auth.signOut();
+if(error){showMessage("authMessage",error.message,true);return;}
+currentUser=null;
+updateAccountUI();
+await closeChat();
+closeInbox();
+showMessage("authMessage","You have logged out.");
+}
+
+/* MEDIA UPLOAD */
+async function uploadMedia(file,kind){
+if(!file)return null;
+
+if(kind==="image"&&!file.type.startsWith("image/")){
+throw new Error("Please select an image file.");
+}
+if(kind==="video"&&!file.type.startsWith("video/")){
+throw new Error("Please select a video file.");
+}
+if(file.size>45*1024*1024){
+throw new Error("File is larger than 45 MB. Please choose a smaller file.");
+}
+
+const originalExt=file.name.includes(".")?file.name.split(".").pop().toLowerCase():"";
+const safeExt=originalExt.replace(/[^a-z0-9]/g,"")||(kind==="image"?"jpg":"mp4");
+const unique=(crypto.randomUUID?crypto.randomUUID():Date.now()+"-"+Math.random().toString(36).slice(2));
+const path=currentUser.id+"/"+unique+"."+safeExt;
+
+const {error}=await db.storage.from(BUCKET).upload(path,file,{
+cacheControl:"3600",
+upsert:false,
+contentType:file.type
+});
+if(error)throw error;
+
+const {data}=db.storage.from(BUCKET).getPublicUrl(path);
+return data.publicUrl;
+}
+
+/* POST AD */
 document.getElementById("adForm").addEventListener("submit",async function(e){
-  e.preventDefault();
+e.preventDefault();
 
-  if(!currentUser){
-    showMessage("adMessage","Please log in before posting an advertisement.",true);
-    goTo("accountSection");
-    return;
-  }
+if(!currentUser){
+showMessage("adMessage","Please log in before posting an advertisement.",true);
+goTo("accountSection");
+return;
+}
 
-  const ad={
-    user_id:currentUser.id,
-    title:document.getElementById("adTitle").value.trim(),
-    category:document.getElementById("adCategory").value,
-    description:document.getElementById("adDescription").value.trim(),
-    price:document.getElementById("adPrice").value ? Number(document.getElementById("adPrice").value) : null,
-    location:document.getElementById("adLocation").value.trim(),
-    contact_phone:document.getElementById("adPhone").value.trim(),
-    image_url:document.getElementById("adImage").value.trim() || null,
-    status:"pending"
-  };
+const btn=document.getElementById("submitAdBtn");
+btn.disabled=true;
+btn.textContent="Uploading...";
 
-  const {error}=await db.from("ads").insert(ad);
+try{
+const imageFile=document.getElementById("adImageFile").files[0];
+const videoFile=document.getElementById("adVideoFile").files[0];
 
-  if(error){
-    showMessage("adMessage","Could not submit ad: "+error.message,true);
-    return;
-  }
+let imageUrl=null;
+let videoUrl=null;
 
-  this.reset();
-  showMessage("adMessage","Your advertisement has been submitted for approval.");
+if(imageFile){
+showMessage("adMessage","Uploading photo...");
+imageUrl=await uploadMedia(imageFile,"image");
+}
+if(videoFile){
+showMessage("adMessage","Uploading video...");
+videoUrl=await uploadMedia(videoFile,"video");
+}
+
+const ad={
+user_id:currentUser.id,
+title:document.getElementById("adTitle").value.trim(),
+category:document.getElementById("adCategory").value,
+description:document.getElementById("adDescription").value.trim(),
+price:document.getElementById("adPrice").value?Number(document.getElementById("adPrice").value):null,
+location:document.getElementById("adLocation").value.trim(),
+contact_phone:document.getElementById("adPhone").value.trim(),
+image_url:imageUrl,
+video_url:videoUrl,
+media_type:imageUrl&&videoUrl?"image_video":videoUrl?"video":imageUrl?"image":null,
+status:"pending"
+};
+
+const {error}=await db.from("ads").insert(ad);
+if(error)throw error;
+
+this.reset();
+showMessage("adMessage","Your advertisement has been submitted for approval.");
+}catch(error){
+showMessage("adMessage","Could not submit advertisement: "+error.message,true);
+}finally{
+btn.disabled=false;
+btn.textContent="Submit Advertisement";
+}
 });
 
-/* IN-APP MESSAGING */
-async function openChat(ad){
-  if(!currentUser){
-    showMessage("authMessage","Please log in to send messages.",true);
-    goTo("accountSection");
-    return;
-  }
+/* LOAD ADS */
+async function loadAds(){
+const grid=document.getElementById("adsGrid");
+const status=document.getElementById("adsMessage");
+const search=document.getElementById("searchInput").value.trim();
 
-  if(ad.user_id===currentUser.id){
-    showMessage("chatMessageStatus","You cannot message your own advertisement.",true);
-    return;
-  }
+status.textContent="Loading...";
+grid.innerHTML="";
 
-  activeAd=ad;
-  document.getElementById("chatSection").classList.remove("hidden");
-  document.getElementById("chatTitle").textContent="Conversation about: "+ad.title;
-  document.getElementById("chatMessages").innerHTML="";
-  goTo("chatSection");
+let query=db.from("ads").select("*").eq("status","approved")
+.order("created_at",{ascending:false}).limit(100);
 
-  await loadMessages();
+if(search){
+query=query.or("title.ilike.%"+search+"%,description.ilike.%"+search+"%,category.ilike.%"+search+"%,location.ilike.%"+search+"%");
+}
 
-  if(messageChannel){
-    await db.removeChannel(messageChannel);
-  }
+const {data,error}=await query;
+if(error){
+status.textContent="Could not load advertisements: "+error.message;
+return;
+}
+if(!data||data.length===0){
+status.textContent="No approved advertisements found.";
+return;
+}
 
-  messageChannel=db.channel("messages-"+ad.id)
-    .on("postgres_changes",{
-      event:"INSERT",
-      schema:"public",
-      table:"messages",
-      filter:"ad_id=eq."+ad.id
-    },payload=>{
-      const msg=payload.new;
-      if(msg.sender_id!==currentUser.id){
-        addMessageToScreen(msg);
-      }
-    })
-    .subscribe();
+status.textContent=data.length+" advertisement(s) found.";
+
+data.forEach(ad=>{
+const card=document.createElement("article");
+card.className="ad";
+
+if(ad.image_url){
+const image=document.createElement("img");
+image.src=ad.image_url;
+image.alt=ad.title||"Advertisement";
+image.onerror=()=>{image.style.display="none";};
+card.append(image);
+}
+
+if(ad.video_url){
+const video=document.createElement("video");
+video.src=ad.video_url;
+video.controls=true;
+video.playsInline=true;
+card.append(video);
+}
+
+if(!ad.image_url&&!ad.video_url){
+const image=document.createElement("img");
+image.src="https://placehold.co/600x400?text=Scrap+Market+UAE";
+image.alt="No photo";
+card.append(image);
+}
+
+const body=document.createElement("div");
+body.className="adbody";
+
+const title=document.createElement("h3");
+title.textContent=ad.title||"Advertisement";
+
+const category=document.createElement("div");
+category.className="meta";
+category.textContent=ad.category||"";
+
+const description=document.createElement("p");
+description.textContent=(ad.description||"").slice(0,180);
+
+const price=document.createElement("div");
+price.className="price";
+price.textContent=ad.price?"AED "+ad.price:"Price on request";
+
+const location=document.createElement("div");
+location.className="meta";
+location.textContent="Location: "+(ad.location||"UAE");
+
+body.append(title,category,description,price,location);
+
+if(ad.contact_phone){
+const contact=document.createElement("a");
+contact.className="btn lightbtn";
+contact.href="https://wa.me/"+String(ad.contact_phone).replace(/\D/g,"");
+contact.target="_blank";
+contact.rel="noopener";
+contact.textContent="WhatsApp";
+body.append(contact);
+}
+
+if(currentUser&&ad.user_id!==currentUser.id){
+const chat=document.createElement("button");
+chat.className="green";
+chat.textContent="Message Seller";
+chat.onclick=()=>openChat(ad,ad.user_id);
+body.append(chat);
+}
+
+card.append(body);
+grid.append(card);
+});
+}
+
+/* INBOX: BUYER AND SELLER CONVERSATIONS */
+async function showInbox(){
+if(!currentUser){
+showMessage("authMessage","Please log in to view your messages.",true);
+goTo("accountSection");
+return;
+}
+
+document.getElementById("inboxSection").classList.remove("hidden");
+document.getElementById("chatSection").classList.add("hidden");
+goTo("inboxSection");
+
+const list=document.getElementById("inboxList");
+list.textContent="Loading messages...";
+
+const uid=currentUser.id;
+const {data:messages,error}=await db.from("messages").select("*")
+.or("sender_id.eq."+uid+",receiver_id.eq."+uid)
+.order("created_at",{ascending:false}).limit(300);
+
+if(error){
+list.textContent="Could not load messages: "+error.message;
+return;
+}
+if(!messages||messages.length===0){
+list.textContent="No messages yet.";
+return;
+}
+
+const groups=new Map();
+messages.forEach(msg=>{
+const other=msg.sender_id===uid?msg.receiver_id:msg.sender_id;
+const key=msg.ad_id+"_"+other;
+if(!groups.has(key)){
+groups.set(key,{ad_id:msg.ad_id,other:other,last:msg});
+}
+});
+
+const adIds=[...new Set([...groups.values()].map(x=>x.ad_id))];
+const {data:ads,error:adsError}=await db.from("ads").select("*").in("id",adIds);
+if(adsError){
+list.textContent="Could not load advertisement details.";
+return;
+}
+
+const adMap=new Map((ads||[]).map(ad=>[String(ad.id),ad]));
+list.innerHTML="";
+
+groups.forEach(group=>{
+const ad=adMap.get(String(group.ad_id));
+if(!ad)return;
+
+const item=document.createElement("div");
+item.className="inbox-item";
+
+const heading=document.createElement("strong");
+heading.textContent=ad.title||"Advertisement";
+
+const preview=document.createElement("div");
+preview.className="small";
+preview.textContent=group.last.body||"Message";
+
+const button=document.createElement("button");
+button.className="green";
+button.textContent="Open Conversation";
+button.onclick=()=>openChat(ad,group.other);
+
+item.append(heading,preview,button);
+list.append(item);
+});
+
+if(!list.children.length)list.textContent="No conversations found.";
+}
+
+function closeInbox(){
+document.getElementById("inboxSection").classList.add("hidden");
+}
+
+/* CHAT */
+async function openChat(ad,otherUserId){
+if(!currentUser){
+showMessage("authMessage","Please log in to send messages.",true);
+goTo("accountSection");
+return;
+}
+
+if(ad.user_id===currentUser.id&&!otherUserId){
+showMessage("chatMessageStatus","Open a conversation from My Messages.",true);
+return;
+}
+
+activeAd=ad;
+activeOtherUserId=otherUserId||ad.user_id;
+
+document.getElementById("inboxSection").classList.add("hidden");
+document.getElementById("chatSection").classList.remove("hidden");
+document.getElementById("chatTitle").textContent="Conversation about: "+ad.title;
+document.getElementById("chatMessages").innerHTML="";
+document.getElementById("chatMessageStatus").textContent="";
+goTo("chatSection");
+
+await loadMessages();
+
+if(messageChannel)await db.removeChannel(messageChannel);
+
+messageChannel=db.channel("messages-"+ad.id+"-"+activeOtherUserId)
+.on("postgres_changes",{
+event:"INSERT",schema:"public",table:"messages",
+filter:"ad_id=eq."+ad.id
+},payload=>{
+const msg=payload.new;
+const isThisConversation=
+(msg.sender_id===currentUser.id&&msg.receiver_id===activeOtherUserId)||
+(msg.sender_id===activeOtherUserId&&msg.receiver_id===currentUser.id);
+if(isThisConversation&&msg.sender_id!==currentUser.id)addMessageToScreen(msg);
+})
+.subscribe();
 }
 
 async function loadMessages(){
-  if(!activeAd)return;
+if(!activeAd||!activeOtherUserId)return;
 
-  const {data,error}=await db.from("messages")
-    .select("*")
-    .eq("ad_id",activeAd.id)
-    .order("created_at",{ascending:true});
+const uid=currentUser.id;
+const other=activeOtherUserId;
 
-  if(error){
-    document.getElementById("chatMessageStatus").textContent="Messages could not load. Database setup may be required.";
-    console.error(error);
-    return;
-  }
+const {data,error}=await db.from("messages").select("*")
+.eq("ad_id",activeAd.id)
+.or("and(sender_id.eq."+uid+",receiver_id.eq."+other+"),and(sender_id.eq."+other+",receiver_id.eq."+uid+")")
+.order("created_at",{ascending:true});
 
-  const box=document.getElementById("chatMessages");
-  box.innerHTML="";
-  (data || []).forEach(addMessageToScreen);
-  box.scrollTop=box.scrollHeight;
+if(error){
+document.getElementById("chatMessageStatus").textContent="Messages could not load: "+error.message;
+return;
+}
+
+const box=document.getElementById("chatMessages");
+box.innerHTML="";
+(data||[]).forEach(addMessageToScreen);
+box.scrollTop=box.scrollHeight;
 }
 
 function addMessageToScreen(msg){
-  const box=document.getElementById("chatMessages");
-  const div=document.createElement("div");
-  div.className="message"+(msg.sender_id===currentUser?.id?" mine":"");
-  div.textContent=msg.body;
-  box.append(div);
-  box.scrollTop=box.scrollHeight;
+const box=document.getElementById("chatMessages");
+const div=document.createElement("div");
+div.className="message"+(msg.sender_id===currentUser?.id?" mine":"");
+div.textContent=msg.body;
+box.append(div);
+box.scrollTop=box.scrollHeight;
 }
 
 document.getElementById("messageForm").addEventListener("submit",async function(e){
-  e.preventDefault();
+e.preventDefault();
+if(!currentUser||!activeAd||!activeOtherUserId)return;
 
-  if(!currentUser || !activeAd)return;
+const body=document.getElementById("messageText").value.trim();
+if(!body)return;
 
-  const body=document.getElementById("messageText").value.trim();
-  if(!body)return;
+const receiverId=activeAd.user_id===currentUser.id
+?activeOtherUserId:activeAd.user_id;
 
-  const receiver=activeAd.user_id===currentUser.id
-    ? activeAd.user_id
-    : activeAd.user_id;
+const {data,error}=await db.from("messages").insert({
+ad_id:activeAd.id,
+sender_id:currentUser.id,
+receiver_id:receiverId,
+body:body
+}).select().single();
 
-  const {data,error}=await db.from("messages").insert({
-    ad_id:activeAd.id,
-    sender_id:currentUser.id,
-    receiver_id:receiver,
-    body:body
-  }).select().single();
+if(error){
+showMessage("chatMessageStatus","Message could not be sent: "+error.message,true);
+return;
+}
 
-  if(error){
-    showMessage("chatMessageStatus","Message could not be sent: "+error.message,true);
-    return;
-  }
-
-  document.getElementById("messageText").value="";
-  addMessageToScreen(data);
-  document.getElementById("chatMessageStatus").textContent="Message sent.";
+document.getElementById("messageText").value="";
+addMessageToScreen(data);
+document.getElementById("chatMessageStatus").textContent="Message sent.";
 });
 
 async function closeChat(){
-  document.getElementById("chatSection").classList.add("hidden");
-  activeAd=null;
+document.getElementById("chatSection").classList.add("hidden");
+activeAd=null;
+activeOtherUserId=null;
 
-  if(messageChannel){
-    await db.removeChannel(messageChannel);
-    messageChannel=null;
-  }
+if(messageChannel){
+await db.removeChannel(messageChannel);
+messageChannel=null;
+}
 }
 
 /* START */
 checkUser();
 loadAds();
 </script>
-
 </body>
 </html>
