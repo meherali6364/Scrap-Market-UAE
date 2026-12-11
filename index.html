@@ -1828,8 +1828,9 @@ async function refreshAuth(){
  ["desktopAdmin","bottomAdmin"].forEach(id=>el(id).classList.toggle("hidden",!admin()));
  await loadMyAds();
 }
+const APP_URL="https://scrap-market-uae.github.io/Scrap-Market-UAE/";
 async function googleLogin(){
- const {error}=await db.auth.signInWithOAuth({provider:"google",options:{redirectTo:location.href.split("#")[0]}});if(error)say(error.message);
+ const {error}=await db.auth.signInWithOAuth({provider:"google",options:{redirectTo:APP_URL}});if(error)say(error.message);
 }
 async function sendPhoneOtp(){
  const phone=el("phoneInput").value.trim();if(!phone.startsWith("+"))return say("Enter phone number with country code, for example +971...");
