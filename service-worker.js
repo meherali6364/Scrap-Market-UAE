@@ -1,4 +1,4 @@
-const CACHE_NAME = "scrap-market-uae-v3";
+const CACHE_NAME = "scrap-market-uae-v4";
 const APP_SHELL = ["./", "./index.html", "./manifest.json", "./icon.svg"];
 
 self.addEventListener("install", event => {
