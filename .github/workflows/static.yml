@@ -32,6 +32,11 @@ jobs:
         with:
           ref: main
           fetch-depth: 0
+      - name: Validate app files
+        run: |
+          python -m json.tool manifest.json > /dev/null
+          sed -n '/^<script>$/,/^<\\/script>$/p' index.html | sed '1d;$d' > /tmp/scrap-market-app.js
+          node --check /tmp/scrap-market-app.js
 
       - name: Setup Pages
         uses: actions/configure-pages@v5
