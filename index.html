@@ -74,7 +74,7 @@ footer{background:var(--green);color:#fff;text-align:center;padding:24px 15px;fo
     <input id="searchText" placeholder="Search copper, aluminum, batteries..." oninput="renderBrowse()">
     <div class="row">
       <select id="categoryFilter" onchange="renderBrowse()">
-        <option value="">All Categories</option><option>Scrap Metal</option><option>Aluminum</option><option>Copper</option><option>Iron</option><option>Batteries</option><option>Scrap Vehicles</option><option>Vehicle Parts</option><option>Machinery</option><option>Used Goods</option>
+        <option value="">All Categories</option><option>Scrap Metal</option><option>Aluminum</option><option>Copper</option><option>Iron</option><option>Batteries</option><option>Scrap Vehicles</option><option>Vehicle Parts</option><option>Machinery</option><option>AC Scrap</option><option>Other Scrap</option><option>Used Goods</option>
       </select>
       <select id="locationFilter" onchange="renderBrowse()">
         <option value="">All UAE Locations</option><option>Dubai</option><option>Abu Dhabi</option><option>Al Ain</option><option>Sharjah</option><option>Ajman</option><option>Kalba</option><option>Fujairah</option><option>Khorfakkan</option><option>Ras Al Khaimah</option><option>Umm Al Quwain</option>
@@ -91,11 +91,12 @@ footer{background:var(--green);color:#fff;text-align:center;padding:24px 15px;fo
     <form id="adForm">
       <label>Ad Title *</label><input id="adTitle" required maxlength="100" placeholder="Example: Copper Scrap Available">
       <label>Category *</label>
-      <select id="adCategory" required><option value="">Select category</option><option>Scrap Metal</option><option>Aluminum</option><option>Copper</option><option>Iron</option><option>Batteries</option><option>Scrap Vehicles</option><option>Vehicle Parts</option><option>Machinery</option><option>Used Goods</option></select>
+      <select id="adCategory" required><option value="">Select category</option><option>Scrap Metal</option><option>Aluminum</option><option>Copper</option><option>Iron</option><option>Batteries</option><option>Scrap Vehicles</option><option>Vehicle Parts</option><option>Machinery</option><option>AC Scrap</option><option>Other Scrap</option><option>Used Goods</option></select>
+<div id="otherScrapWrap" class="hidden"><label>Other Scrap item name *</label><input id="otherScrapName" maxlength="100" placeholder="Enter the item name"></div>
       <label>Description *</label><textarea id="adDescription" required maxlength="2000" placeholder="Describe the item clearly"></textarea>
       <label>Location *</label><input id="adLocation" required maxlength="100" placeholder="Example: Kalba, Fujairah">
       <label>Price in AED (optional)</label><input id="adPrice" type="number" min="0" step="0.01" placeholder="Enter price">
-      <label>Contact phone / WhatsApp *</label><input id="adPhone" required placeholder="+971...">
+      
       <label>Photo or video (optional)</label><input id="adMedia" type="file" accept="image/*,video/*">
       <p class="hint">Images up to 12 MB. Videos up to 45 MB. Your ad remains private until administrator approval.</p>
       <div class="notice">Only scrap, recycling materials, scrap vehicles, vehicle parts, machinery and relevant used goods are allowed.</div>
@@ -181,7 +182,7 @@ footer{background:var(--green);color:#fff;text-align:center;padding:24px 15px;fo
   <button data-page="account" onclick="showPage('account')"><span>♙</span><span>Account</span></button>
   <button id="bottomAdmin" class="hidden" data-page="admin" onclick="showPage('admin')"><span>⚙</span><span>Admin</span></button>
 </nav>
-<footer><strong>Scrap Market UAE</strong><p>Across UAE</p><p>WhatsApp: +971 56 964 9056</p><p>© 2026 Scrap Market UAE</p></footer>
+<footer><strong>Scrap Market UAE</strong><p>Across UAE</p><p>© 2026 Scrap Market UAE</p></footer>
 
 <script>
 
@@ -370,7 +371,11 @@ const LANG_TEXT = {
     "A vehicle must be clearly described as scrap.": "يجب وصف المركبة بوضوح على أنها خردة.",
     "Please sign in before reporting.": "يرجى تسجيل الدخول قبل الإبلاغ.",
     "Invalid advertisement status.": "حالة الإعلان غير صالحة.",
-    "Scrap advertisement deleted.": "تم حذف إعلان الخردة."
+    "Scrap advertisement deleted.": "تم حذف إعلان الخردة.",
+    "AC Scrap": "خردة المكيفات",
+    "Other Scrap": "خردة أخرى",
+    "Other Scrap item name *": "اسم نوع الخردة الأخرى *",
+    "Enter the item name": "أدخل اسم العنصر"
   },
   "ur": {
     "Language": "زبان",
@@ -567,7 +572,11 @@ const LANG_TEXT = {
     "A vehicle must be clearly described as scrap.": "گاڑی کو واضح طور پر اسکریپ کے طور پر بیان کرنا ضروری ہے۔",
     "Please sign in before reporting.": "رپورٹ کرنے سے پہلے لاگ اِن کریں۔",
     "Invalid advertisement status.": "اشتہار کی حیثیت درست نہیں۔",
-    "Scrap advertisement deleted.": "اسکریپ کا اشتہار حذف کر دیا گیا ہے۔"
+    "Scrap advertisement deleted.": "اسکریپ کا اشتہار حذف کر دیا گیا ہے۔",
+    "AC Scrap": "اے سی اسکریپ",
+    "Other Scrap": "دیگر اسکریپ",
+    "Other Scrap item name *": "دیگر اسکریپ کی چیز کا نام *",
+    "Enter the item name": "چیز کا نام لکھیں"
   },
   "hi": {
     "Language": "भाषा",
@@ -725,7 +734,11 @@ const LANG_TEXT = {
     "♻️ Scrap & Recycling": "♻️ स्क्रैप और रीसाइक्लिंग",
     "🔧 Parts & Machinery": "🔧 पुर्ज़े और मशीनरी",
     "📦 Used Goods": "📦 इस्तेमाल किया हुआ सामान",
-    "🛡 Administrator Dashboard": "🛡 एडमिन डैशबोर्ड"
+    "🛡 Administrator Dashboard": "🛡 एडमिन डैशबोर्ड",
+    "AC Scrap": "एसी स्क्रैप",
+    "Other Scrap": "अन्य स्क्रैप",
+    "Other Scrap item name *": "अन्य स्क्रैप की वस्तु का नाम *",
+    "Enter the item name": "वस्तु का नाम लिखें"
   },
   "bn": {
     "Language": "ভাষা",
@@ -883,7 +896,11 @@ const LANG_TEXT = {
     "♻️ Scrap & Recycling": "♻️ স্ক্র্যাপ ও পুনর্ব্যবহার",
     "🔧 Parts & Machinery": "🔧 যন্ত্রাংশ ও মেশিনারি",
     "📦 Used Goods": "📦 ব্যবহৃত পণ্য",
-    "🛡 Administrator Dashboard": "🛡 প্রশাসক ড্যাশবোর্ড"
+    "🛡 Administrator Dashboard": "🛡 প্রশাসক ড্যাশবোর্ড",
+    "AC Scrap": "এসি স্ক্র্যাপ",
+    "Other Scrap": "অন্যান্য স্ক্র্যাপ",
+    "Other Scrap item name *": "অন্যান্য স্ক্র্যাপের জিনিসের নাম *",
+    "Enter the item name": "পণ্যের নাম লিখুন"
   },
   "fil": {
     "Language": "Wika",
@@ -1041,7 +1058,11 @@ const LANG_TEXT = {
     "♻️ Scrap & Recycling": "♻️ Scrap at Recycling",
     "🔧 Parts & Machinery": "🔧 Mga piyesa at makinarya",
     "📦 Used Goods": "📦 Mga gamit na segunda-mano",
-    "🛡 Administrator Dashboard": "🛡 Dashboard ng Admin"
+    "🛡 Administrator Dashboard": "🛡 Dashboard ng Admin",
+    "AC Scrap": "AC Scrap",
+    "Other Scrap": "Iba pang Scrap",
+    "Other Scrap item name *": "Pangalan ng ibang scrap *",
+    "Enter the item name": "Ilagay ang pangalan ng item"
   },
   "ne": {
     "Language": "भाषा",
@@ -1199,7 +1220,11 @@ const LANG_TEXT = {
     "♻️ Scrap & Recycling": "♻️ स्क्र्याप र पुनर्चक्रण",
     "🔧 Parts & Machinery": "🔧 पार्टपुर्जा र मेसिनरी",
     "📦 Used Goods": "📦 प्रयोग गरिएका सामान",
-    "🛡 Administrator Dashboard": "🛡 प्रशासक ड्यासबोर्ड"
+    "🛡 Administrator Dashboard": "🛡 प्रशासक ड्यासबोर्ड",
+    "AC Scrap": "एसी स्क्र्याप",
+    "Other Scrap": "अन्य स्क्र्याप",
+    "Other Scrap item name *": "अन्य स्क्र्याप वस्तुको नाम *",
+    "Enter the item name": "वस्तुको नाम लेख्नुहोस्"
   },
   "ml": {
     "Language": "ഭാഷ",
@@ -1357,7 +1382,11 @@ const LANG_TEXT = {
     "♻️ Scrap & Recycling": "♻️ സ്ക്രാപ്പും റീസൈക്ലിംഗും",
     "🔧 Parts & Machinery": "🔧 പാർട്സും യന്ത്രങ്ങളും",
     "📦 Used Goods": "📦 ഉപയോഗിച്ച സാധനങ്ങൾ",
-    "🛡 Administrator Dashboard": "🛡 അഡ്മിൻ ഡാഷ്ബോർഡ്"
+    "🛡 Administrator Dashboard": "🛡 അഡ്മിൻ ഡാഷ്ബോർഡ്",
+    "AC Scrap": "എസി സ്ക്രാപ്പ്",
+    "Other Scrap": "മറ്റ് സ്ക്രാപ്പ്",
+    "Other Scrap item name *": "മറ്റ് സ്ക്രാപ്പ് ഇനത്തിന്റെ പേര് *",
+    "Enter the item name": "ഇനത്തിന്റെ പേര് നൽകുക"
   },
   "ta": {
     "Language": "மொழி",
@@ -1515,7 +1544,11 @@ const LANG_TEXT = {
     "♻️ Scrap & Recycling": "♻️ ஸ்கிராப் மற்றும் மறுசுழற்சி",
     "🔧 Parts & Machinery": "🔧 உதிரிபாகங்கள் மற்றும் இயந்திரங்கள்",
     "📦 Used Goods": "📦 பயன்படுத்திய பொருட்கள்",
-    "🛡 Administrator Dashboard": "🛡 நிர்வாகி டாஷ்போர்டு"
+    "🛡 Administrator Dashboard": "🛡 நிர்வாகி டாஷ்போர்டு",
+    "AC Scrap": "ஏசி ஸ்கிராப்",
+    "Other Scrap": "மற்ற ஸ்கிராப்",
+    "Other Scrap item name *": "மற்ற ஸ்கிராப் பொருளின் பெயர் *",
+    "Enter the item name": "பொருளின் பெயரை உள்ளிடவும்"
   },
   "te": {
     "Language": "భాష",
@@ -1673,7 +1706,11 @@ const LANG_TEXT = {
     "♻️ Scrap & Recycling": "♻️ స్క్రాప్ మరియు రీసైక్లింగ్",
     "🔧 Parts & Machinery": "🔧 విడిభాగాలు మరియు యంత్రాలు",
     "📦 Used Goods": "📦 వాడిన వస్తువులు",
-    "🛡 Administrator Dashboard": "🛡 నిర్వాహక డాష్‌బోర్డ్"
+    "🛡 Administrator Dashboard": "🛡 నిర్వాహక డాష్‌బోర్డ్",
+    "AC Scrap": "ఏసీ స్క్రాప్",
+    "Other Scrap": "ఇతర స్క్రాప్",
+    "Other Scrap item name *": "ఇతర స్క్రాప్ వస్తువు పేరు *",
+    "Enter the item name": "వస్తువు పేరును నమోదు చేయండి"
   }
 };
 
@@ -1765,8 +1802,7 @@ function mediaHtml(ad){
  return `<div class="ad-placeholder"><div class="ad-placeholder-icon">♻️</div><span class="ad-placeholder-label">SCRAP MARKET UAE</span></div>`;
 }
 function scrapPublicCard(ad){
- const digits=String(ad.phone||"").replace(/\D/g,"");
- const contact=digits?'<a class="btn light" href="https://wa.me/'+digits+'?text='+encodeURIComponent("Hello, I am interested in your "+(ad.material||"scrap")+" listing on Scrap Market UAE.")+'" target="_blank" rel="noopener">WhatsApp</a>':'<span class="hint">Contact seller</span>';
+ const contact='<span class="hint">Contact seller through marketplace messages</span>';
  const image=ad.image_url?'<img class="ad-media" src="'+safe(ad.image_url)+'" alt="Scrap advertisement" loading="lazy">':'<div class="ad-placeholder"><div class="ad-placeholder-icon">♻️</div><span class="ad-placeholder-label">SCRAP MARKET UAE</span></div>';
  return '<article class="ad-card">'+image+'<div class="ad-content"><h3>'+safe(ad.material||"Scrap")+'</h3><div class="ad-desc">'+safe(ad.details||"")+'</div><div class="ad-location">📍 '+safe(ad.location||"")+'</div><div class="meta">Quantity: '+safe(ad.quantity||"—")+'</div><div class="price">'+(ad.price?safe(ad.price):"Contact for price")+'</div><div class="meta">Seller: '+safe(ad.seller_name||"")+'</div><div class="ad-actions">'+contact+'</div></div></article>';
 }
@@ -1776,10 +1812,10 @@ function adCard(ad,isAdmin=false){
  if(whatsappDigits.startsWith("00"))whatsappDigits=whatsappDigits.slice(2);
  if(whatsappDigits.startsWith("0")&&whatsappDigits.length===10)whatsappDigits="971"+whatsappDigits.slice(1);
  else if(whatsappDigits.length===9)whatsappDigits="971"+whatsappDigits;
- const whatsappButton=!isAdmin&&whatsappDigits?`<a class="btn small" href="https://wa.me/${whatsappDigits}?text=${encodeURIComponent("Hello, I am interested in your "+(ad.title||"advertisement")+" on Scrap Market UAE.")}" target="_blank" rel="noopener">WhatsApp</a>`:"";
+ const whatsappButton="";
  const adminButtons=isAdmin?`<div class="ad-actions"><button class="btn small gold" onclick="setAdStatus('${safe(ad.id)}','approved')">Approve</button><button class="btn small light" onclick="setAdStatus('${safe(ad.id)}','rejected')">Reject</button><button class="btn small red" onclick="removeAd('${safe(ad.id)}')">Delete</button></div>`:"";
  const userButtons=!isAdmin&&user&&ad.user_id!==user.id?`<div class="ad-actions"><button class="btn small light" onclick="openChat('${safe(ad.id)}','${safe(ad.user_id)}','${safe(ad.title)}')">Message Seller</button><button class="btn small light" onclick="reportAd('${safe(ad.id)}')">Report</button></div>`:"";
- return `<article class="ad-card">${mediaHtml(ad)}<div class="ad-content"><h3>${safe(ad.title)}</h3><div class="ad-desc">${safe(ad.description)}</div><div class="ad-category-line"><span class="ad-category">${safe(ad.category)}</span><span class="ad-location">📍 ${safe(ad.location)}</span></div><div class="price">${ad.price!==null&&ad.price!==undefined&&ad.price!==""?"AED "+safe(ad.price):"Contact for price"}</div><div class="meta">☎ ${safe(ad.contact_phone)}</div><span class="pill ${safe(status)}">${safe(status.toUpperCase())}</span>${isAdmin?`<div class="meta">Seller ID: ${safe(ad.user_id)}</div>`:""}${adminButtons}${whatsappButton}${userButtons}</div></article>`;
+ return `<article class="ad-card">${mediaHtml(ad)}<div class="ad-content"><h3>${safe(ad.title)}</h3><div class="ad-desc">${safe(ad.description)}</div><div class="ad-category-line"><span class="ad-category">${safe(ad.category)}</span><span class="ad-location">📍 ${safe(ad.location)}</span></div><div class="price">${ad.price!==null&&ad.price!==undefined&&ad.price!==""?"AED "+safe(ad.price):"Contact for price"}</div><span class="pill ${safe(status)}">${safe(status.toUpperCase())}</span>${isAdmin?`<div class="meta">Seller ID: ${safe(ad.user_id)}</div>`:""}${adminButtons}${whatsappButton}${userButtons}</div></article>`;
 }
 async function refreshAuth(){
  const {data}=await db.auth.getSession();user=data.session?.user||null;
@@ -1808,13 +1844,13 @@ async function verifyPhoneOtp(){
 }
 async function logout(){const {error}=await db.auth.signOut();if(error)return say(error.message);user=null;await refreshAuth();showPage("home")}
 async function loadHomeAds(){
- const [ads,scrap]=await Promise.all([db.from("ads").select("*").eq("status","approved").order("created_at",{ascending:false}).limit(6),db.from("scrap_ads").select("*").eq("status","approved").order("created_at",{ascending:false}).limit(6)]);
+ const [ads,scrap]=await Promise.all([db.from("ads").select("id,user_id,title,category,description,price,location,image_url,video_url,media_type,status,created_at").eq("status","approved").order("created_at",{ascending:false}).limit(6),db.from("scrap_ads").select("id,seller_name,material,location,quantity,price,details,image_url,status,created_at").eq("status","approved").order("created_at",{ascending:false}).limit(6)]);
  if(ads.error&&scrap.error){el("homeAds").innerHTML=`<p class="hint">${safe(ads.error.message)}</p>`;return}
  const cards=[...(ads.data||[]).map(a=>adCard(a)),...(scrap.data||[]).map(scrapPublicCard)];
  el("homeAds").innerHTML=cards.length?cards.join(""):"<p class='hint'>No approved ads yet. Be the first to post.</p>";
 }
 async function loadBrowseAds(){
- const [ads,scrap]=await Promise.all([db.from("ads").select("*").eq("status","approved").order("created_at",{ascending:false}),db.from("scrap_ads").select("*").eq("status","approved").order("created_at",{ascending:false})]);
+ const [ads,scrap]=await Promise.all([db.from("ads").select("id,user_id,title,category,description,price,location,image_url,video_url,media_type,status,created_at").eq("status","approved").order("created_at",{ascending:false}),db.from("scrap_ads").select("id,seller_name,material,location,quantity,price,details,image_url,status,created_at").eq("status","approved").order("created_at",{ascending:false})]);
  if(ads.error&&scrap.error){el("browseAds").innerHTML=`<p class="hint">${safe(ads.error.message)}</p>`;return}
  approvedAds=ads.data||[];approvedScrapAds=scrap.data||[];renderBrowse();
 }
@@ -1828,14 +1864,14 @@ function renderBrowse(){
 }
 async function loadMyAds(){
  if(!user){el("myAds").innerHTML="<p class='hint'>Sign in to see your advertisements.</p>";return}
- const {data,error}=await db.from("ads").select("*").eq("user_id",user.id).order("created_at",{ascending:false});
+ const {data,error}=await db.from("ads").select("id,user_id,title,category,description,price,location,image_url,video_url,media_type,status,created_at").eq("user_id",user.id).order("created_at",{ascending:false});
  el("myAds").innerHTML=error?`<p class="hint">${safe(error.message)}</p>`:(data?.length?`<div class="grid">${data.map(a=>adCard(a)).join("")}</div>`:"<p class='hint'>You have not posted any advertisements yet.</p>");
 }
 const forbidden=["car rental","rent a car","vehicle rental","property for rent","house for rent","apartment for rent","real estate","clothing business","garments","restaurant","used car for sale","car for sale","selling my car","normal car sale"];
 function policyCheck(title,description,category){
  const text=(title+" "+description).toLowerCase();
  if(forbidden.some(w=>text.includes(w)))return "This ad appears to be outside marketplace policy. Normal car sales, rentals, property, clothing and restaurants are not allowed.";
- const allowed=["Scrap Metal","Aluminum","Copper","Iron","Batteries","Scrap Vehicles","Vehicle Parts","Machinery","Used Goods"];
+ const allowed=["Scrap Metal","Aluminum","Copper","Iron","Batteries","Scrap Vehicles","Vehicle Parts","Machinery","AC Scrap","Other Scrap","Used Goods"];
  if(!allowed.includes(category))return "Please choose an allowed category.";
  if(category==="Scrap Vehicles"&&!/(scrap|salvage|dismantl|recycl|سكراب)/i.test(text))return "A vehicle must be clearly described as scrap.";
  return "";
@@ -1852,6 +1888,7 @@ async function uploadFile(file){
  const {data}=db.storage.from(BUCKET).getPublicUrl(path);
  return {image_url:image?data.publicUrl:null,video_url:video?data.publicUrl:null,media_type:video?"video":"image"};
 }
+el("adCategory").addEventListener("change",()=>{const active=el("adCategory").value==="Other Scrap";el("otherScrapWrap").classList.toggle("hidden",!active);el("otherScrapName").required=active;if(!active)el("otherScrapName").value="";});
 el("adForm").addEventListener("submit",async e=>{
  e.preventDefault();if(!user)return say("Please sign in before posting.");
  const title=el("adTitle").value.trim(),category=el("adCategory").value,description=el("adDescription").value.trim();
@@ -1859,7 +1896,7 @@ el("adForm").addEventListener("submit",async e=>{
  const button=el("submitAd");button.disabled=true;button.textContent="Submitting...";
  try{
   const media=await uploadFile(el("adMedia").files[0]);
-  const record={user_id:user.id,title,category,description,location:el("adLocation").value.trim(),price:el("adPrice").value?Number(el("adPrice").value):null,contact_phone:el("adPhone").value.trim(),status:"pending",...media};
+  const record={user_id:user.id,title,category,description:finalDescription,location:el("adLocation").value.trim(),price:el("adPrice").value?Number(el("adPrice").value):null,contact_phone:"",status:"pending",...media};
   const {error}=await db.from("ads").insert(record);if(error)throw error;
   el("adForm").reset();say("Your advertisement has been submitted for administrator approval.");showPage("account");await loadMyAds();
  }catch(err){say("Could not submit ad: "+(err.message||err))}
@@ -1908,10 +1945,10 @@ async function refreshAdmin(){
  if(!admin()){el("adminDenied").classList.remove("hidden");el("adminPanel").classList.add("hidden");return}
  el("adminDenied").classList.add("hidden");el("adminPanel").classList.remove("hidden");
  const [ads,msgs,reports,scrapAds]=await Promise.all([
-  db.from("ads").select("*").order("created_at",{ascending:false}),
+  db.from("ads").select("id,user_id,title,category,description,price,location,image_url,video_url,media_type,status,created_at").order("created_at",{ascending:false}),
   db.from("messages").select("*").order("created_at",{ascending:false}).limit(100),
   db.from("ad_reports").select("*").order("created_at",{ascending:false}),
-  db.from("scrap_ads").select("*").order("created_at",{ascending:false})
+  db.from("scrap_ads").select("id,seller_name,material,location,quantity,price,details,image_url,status,created_at").order("created_at",{ascending:false})
  ]);
  if(ads.error){el("adminAds").innerHTML=`<p class="hint">${safe(ads.error.message)}</p>`;return}
  const a=ads.data||[],m=msgs.data||[],r=reports.data||[],sa=scrapAds.data||[];
@@ -1924,7 +1961,7 @@ async function refreshAdmin(){
 async function loadAdminAds(existing){
  if(!admin())return;
  let data=existing;
- if(!data){const {data:d,error}=await db.from("ads").select("*").order("created_at",{ascending:false});if(error){el("adminAds").innerHTML=`<p class="hint">${safe(error.message)}</p>`;return}data=d||[]}
+ if(!data){const {data:d,error}=await db.from("ads").select("id,user_id,title,category,description,price,location,image_url,video_url,media_type,status,created_at").order("created_at",{ascending:false});if(error){el("adminAds").innerHTML=`<p class="hint">${safe(error.message)}</p>`;return}data=d||[]}
  const filter=el("adminStatus").value,items=filter==="all"?data:data.filter(x=>x.status===filter);
  el("adminAds").innerHTML=items.length?items.map(a=>adCard(a,true)).join(""):"<p class='hint'>No ads in this section.</p>";
 }
@@ -1935,7 +1972,7 @@ function scrapAdCard(ad){
 async function loadAdminScrapAds(existing){
  if(!admin())return;
  let data=existing;
- if(!data){const {data:d,error}=await db.from("scrap_ads").select("*").order("created_at",{ascending:false});if(error){el("adminScrapAds").innerHTML='<p class="hint">'+safe(error.message)+'</p>';return}data=d||[]}
+ if(!data){const {data:d,error}=await db.from("scrap_ads").select("id,seller_name,material,location,quantity,price,details,image_url,status,created_at").order("created_at",{ascending:false});if(error){el("adminScrapAds").innerHTML='<p class="hint">'+safe(error.message)+'</p>';return}data=d||[]}
  const filter=el("scrapAdminStatus").value,items=filter==="all"?data:data.filter(x=>x.status===filter);
  el("adminScrapAds").innerHTML=items.length?items.map(scrapAdCard).join(""):"<p class='hint'>No scrap ads in this section.</p>";
 }
