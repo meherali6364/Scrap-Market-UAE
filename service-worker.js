@@ -1,4 +1,4 @@
-const CACHE_NAME = "scrap-market-uae-v13";
+const CACHE_NAME = "scrap-market-uae-v14";
 const APP_SHELL = ["./", "./index.html", "./manifest.json", "./icon.svg", "./icon-192.svg", "./icon-512.svg", "./pwa-install.js"];
 
 self.addEventListener("install", event => {
