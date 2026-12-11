@@ -1,4 +1,4 @@
 User-agent: *
 Allow: /
 
-Sitemap: https://scrap-market-uae.github.io/Scrap-Market-UAE/sitemap.xml
+Sitemap: https://meherali6364.github.io/Scrap-Market-UAE/sitemap.xml
