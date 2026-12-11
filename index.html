@@ -28,6 +28,12 @@ footer{background:var(--green);color:#fff;text-align:center;padding:24px 15px;fo
 <header class="topbar">
   <div class="brand"><div class="brandmark">♻️</div><h1>Scrap Market UAE</h1></div>
   <p>Buy • Sell • Recycle across the UAE</p>
+  <div class="language-picker" style="display:flex;justify-content:center;align-items:center;gap:8px;margin-top:12px">
+    <label for="languageSelect" style="color:#fff;margin:0">🌐 Language</label>
+    <select id="languageSelect" aria-label="Select language" onchange="setLanguage(this.value)" style="width:auto;min-width:145px;padding:8px 10px;border-radius:9px">
+      <option value="en">English</option><option value="ar">العربية</option><option value="ur">اردو</option><option value="hi">हिन्दी</option><option value="bn">বাংলা</option><option value="fil">Filipino</option><option value="ne">नेपाली</option><option value="ml">മലയാളം</option><option value="ta">தமிழ்</option><option value="te">తెలుగు</option>
+    </select>
+  </div>
 </header>
 <nav class="desktop-nav" id="desktopNav">
   <button class="nav-btn active" data-page="home" onclick="showPage('home')">⌂ Home</button>
@@ -166,6 +172,148 @@ footer{background:var(--green);color:#fff;text-align:center;padding:24px 15px;fo
 <footer><strong>Scrap Market UAE</strong><p>Across UAE</p><p>WhatsApp: +971 56 964 9056</p><p>© 2026 Scrap Market UAE</p></footer>
 
 <script>
+
+const LANG_TEXT = {
+ar:{
+"Language":"اللغة","Buy • Sell • Recycle across the UAE":"اشترِ • بِع • أعد التدوير في جميع أنحاء الإمارات",
+"Home":"الرئيسية","Browse Ads":"تصفح الإعلانات","Post Ad":"أضف إعلاناً","Messages":"الرسائل","My Account":"حسابي","Admin":"الإدارة",
+"Welcome to Scrap Market UAE":"مرحباً بكم في سوق الخردة الإمارات","Explore Ads":"استكشف الإعلانات","＋ Post an Ad":"＋ أضف إعلاناً",
+"Scrap & Recycling":"الخردة وإعادة التدوير","Parts & Machinery":"قطع الغيار والآلات","Used Goods":"السلع المستعملة","Recently Approved Ads":"الإعلانات المعتمدة حديثاً",
+"Browse Marketplace":"تصفح السوق","All Categories":"جميع الفئات","All UAE Locations":"جميع مناطق الإمارات","Post an Advertisement":"نشر إعلان",
+"Ad Title *":"عنوان الإعلان *","Category *":"الفئة *","Description *":"الوصف *","Location *":"الموقع *","Price in AED (optional)":"السعر بالدرهم (اختياري)",
+"Contact phone / WhatsApp *":"رقم الهاتف / واتساب *","Photo or video (optional)":"صورة أو فيديو (اختياري)","Submit for Approval":"إرسال للموافقة",
+"Please sign in from My Account before posting an ad.":"يرجى تسجيل الدخول من حسابي قبل نشر إعلان.",
+"Your conversations about marketplace advertisements appear here.":"ستظهر هنا محادثاتك حول إعلانات السوق.",
+"Continue with Google":"المتابعة باستخدام Google","Phone Login":"تسجيل الدخول بالهاتف","Send OTP":"إرسال رمز التحقق","Verify OTP":"تحقق من الرمز",
+"Sign Out":"تسجيل الخروج","My Advertisements":"إعلاناتي","Administrator Dashboard":"لوحة تحكم المسؤول",
+"Advertisement Review":"مراجعة الإعلانات","Pending Ads":"إعلانات قيد الانتظار","Approved Ads":"الإعلانات المعتمدة","Rejected Ads":"الإعلانات المرفوضة","All Ads":"جميع الإعلانات","Refresh":"تحديث",
+"User Reports":"بلاغات المستخدمين","Marketplace Messages":"رسائل السوق","Marketplace Rules & Safety":"قواعد السوق والسلامة",
+"Message Seller":"راسل البائع","Report":"إبلاغ","Approve":"موافقة","Reject":"رفض","Delete":"حذف","Send Message":"إرسال الرسالة",
+"Search copper, aluminum, batteries...":"ابحث عن النحاس والألمنيوم والبطاريات...","Write your message...":"اكتب رسالتك..."
+},
+ur:{
+"Language":"زبان","Buy • Sell • Recycle across the UAE":"پورے UAE میں خریدیں • فروخت کریں • ری سائیکل کریں",
+"Home":"ہوم","Browse Ads":"اشتہارات دیکھیں","Post Ad":"اشتہار دیں","Messages":"پیغامات","My Account":"میرا اکاؤنٹ","Admin":"ایڈمن",
+"Welcome to Scrap Market UAE":"Scrap Market UAE میں خوش آمدید","Explore Ads":"اشتہارات دیکھیں","＋ Post an Ad":"＋ اشتہار دیں",
+"Scrap & Recycling":"اسکریپ اور ری سائیکلنگ","Parts & Machinery":"پارٹس اور مشینری","Used Goods":"استعمال شدہ سامان","Recently Approved Ads":"نئے منظور شدہ اشتہارات",
+"Browse Marketplace":"مارکیٹ دیکھیں","All Categories":"تمام اقسام","All UAE Locations":"UAE کے تمام علاقے","Post an Advertisement":"اشتہار پوسٹ کریں",
+"Ad Title *":"اشتہار کا عنوان *","Category *":"قسم *","Description *":"تفصیل *","Location *":"مقام *","Price in AED (optional)":"قیمت درہم میں (اختیاری)",
+"Contact phone / WhatsApp *":"رابطہ نمبر / واٹس ایپ *","Photo or video (optional)":"تصویر یا ویڈیو (اختیاری)","Submit for Approval":"منظوری کے لیے بھیجیں",
+"Please sign in from My Account before posting an ad.":"اشتہار دینے سے پہلے میرا اکاؤنٹ میں لاگ اِن کریں۔",
+"Your conversations about marketplace advertisements appear here.":"مارکیٹ کے اشتہارات کے بارے میں آپ کی گفتگو یہاں آئے گی۔",
+"Continue with Google":"گوگل کے ذریعے جاری رکھیں","Phone Login":"فون سے لاگ اِن","Send OTP":"OTP بھیجیں","Verify OTP":"OTP کی تصدیق کریں",
+"Sign Out":"لاگ آؤٹ","My Advertisements":"میرے اشتہارات","Administrator Dashboard":"ایڈمن ڈیش بورڈ",
+"Advertisement Review":"اشتہارات کی جانچ","Pending Ads":"زیرِ منظوری اشتہارات","Approved Ads":"منظور شدہ اشتہارات","Rejected Ads":"رد کیے گئے اشتہارات","All Ads":"تمام اشتہارات","Refresh":"ریفریش",
+"User Reports":"صارفین کی شکایات","Marketplace Messages":"مارکیٹ کے پیغامات","Marketplace Rules & Safety":"مارکیٹ کے اصول اور حفاظت",
+"Message Seller":"فروخت کنندہ کو پیغام","Report":"رپورٹ","Approve":"منظور کریں","Reject":"رد کریں","Delete":"حذف کریں","Send Message":"پیغام بھیجیں",
+"Search copper, aluminum, batteries...":"تانبا، ایلومینیم، بیٹریاں تلاش کریں...","Write your message...":"اپنا پیغام لکھیں..."
+},
+hi:{
+"Language":"भाषा","Home":"होम","Browse Ads":"विज्ञापन देखें","Post Ad":"विज्ञापन डालें","Messages":"संदेश","My Account":"मेरा खाता","Admin":"एडमिन",
+"Welcome to Scrap Market UAE":"Scrap Market UAE में आपका स्वागत है","Explore Ads":"विज्ञापन देखें","Scrap & Recycling":"स्क्रैप और रीसाइक्लिंग","Parts & Machinery":"पार्ट्स और मशीनरी","Used Goods":"पुराना सामान","Recently Approved Ads":"हाल ही में मंज़ूर विज्ञापन",
+"Browse Marketplace":"मार्केटप्लेस देखें","All Categories":"सभी श्रेणियाँ","All UAE Locations":"UAE के सभी स्थान","Post an Advertisement":"विज्ञापन पोस्ट करें",
+"Ad Title *":"विज्ञापन शीर्षक *","Category *":"श्रेणी *","Description *":"विवरण *","Location *":"स्थान *","Price in AED (optional)":"कीमत AED में (वैकल्पिक)",
+"Contact phone / WhatsApp *":"फोन / WhatsApp *","Photo or video (optional)":"फोटो या वीडियो (वैकल्पिक)","Submit for Approval":"मंज़ूरी के लिए भेजें",
+"Continue with Google":"Google से जारी रखें","Phone Login":"फोन लॉगिन","Send OTP":"OTP भेजें","Verify OTP":"OTP सत्यापित करें","Sign Out":"लॉग आउट","My Advertisements":"मेरे विज्ञापन",
+"Pending Ads":"लंबित विज्ञापन","Approved Ads":"मंज़ूर विज्ञापन","Rejected Ads":"अस्वीकृत विज्ञापन","All Ads":"सभी विज्ञापन","Refresh":"रीफ्रेश",
+"Message Seller":"विक्रेता को संदेश","Report":"रिपोर्ट","Approve":"मंज़ूर करें","Reject":"अस्वीकार करें","Delete":"हटाएँ","Send Message":"संदेश भेजें",
+"Search copper, aluminum, batteries...":"तांबा, एल्युमिनियम, बैटरी खोजें...","Write your message...":"अपना संदेश लिखें..."
+},
+bn:{
+"Language":"ভাষা","Home":"হোম","Browse Ads":"বিজ্ঞাপন দেখুন","Post Ad":"বিজ্ঞাপন দিন","Messages":"বার্তা","My Account":"আমার অ্যাকাউন্ট","Admin":"অ্যাডমিন",
+"Welcome to Scrap Market UAE":"Scrap Market UAE-তে স্বাগতম","Explore Ads":"বিজ্ঞাপন দেখুন","Scrap & Recycling":"স্ক্র্যাপ ও পুনর্ব্যবহার","Parts & Machinery":"যন্ত্রাংশ ও মেশিনারি","Used Goods":"ব্যবহৃত পণ্য","Recently Approved Ads":"সম্প্রতি অনুমোদিত বিজ্ঞাপন",
+"Browse Marketplace":"মার্কেটপ্লেস দেখুন","All Categories":"সব বিভাগ","All UAE Locations":"UAE-এর সব স্থান","Post an Advertisement":"বিজ্ঞাপন পোস্ট করুন",
+"Ad Title *":"বিজ্ঞাপনের শিরোনাম *","Category *":"বিভাগ *","Description *":"বিবরণ *","Location *":"অবস্থান *","Price in AED (optional)":"AED-তে মূল্য (ঐচ্ছিক)",
+"Contact phone / WhatsApp *":"ফোন / WhatsApp *","Photo or video (optional)":"ছবি বা ভিডিও (ঐচ্ছিক)","Submit for Approval":"অনুমোদনের জন্য পাঠান",
+"Continue with Google":"Google দিয়ে চালিয়ে যান","Phone Login":"ফোন লগইন","Send OTP":"OTP পাঠান","Verify OTP":"OTP যাচাই করুন","Sign Out":"সাইন আউট","My Advertisements":"আমার বিজ্ঞাপন",
+"Pending Ads":"অপেক্ষমাণ বিজ্ঞাপন","Approved Ads":"অনুমোদিত বিজ্ঞাপন","Rejected Ads":"প্রত্যাখ্যাত বিজ্ঞাপন","All Ads":"সব বিজ্ঞাপন","Refresh":"রিফ্রেশ",
+"Message Seller":"বিক্রেতাকে বার্তা","Report":"রিপোর্ট","Approve":"অনুমোদন","Reject":"প্রত্যাখ্যান","Delete":"মুছুন","Send Message":"বার্তা পাঠান",
+"Search copper, aluminum, batteries...":"তামা, অ্যালুমিনিয়াম, ব্যাটারি খুঁজুন...","Write your message...":"আপনার বার্তা লিখুন..."
+},
+fil:{
+"Language":"Wika","Home":"Home","Browse Ads":"Tingnan ang Ads","Post Ad":"Mag-post ng Ad","Messages":"Mga Mensahe","My Account":"Aking Account","Admin":"Admin",
+"Welcome to Scrap Market UAE":"Maligayang pagdating sa Scrap Market UAE","Explore Ads":"Tuklasin ang mga Ad","Scrap & Recycling":"Scrap at Recycling","Parts & Machinery":"Mga Parte at Makinarya","Used Goods":"Mga Gamit na Produkto","Recently Approved Ads":"Mga Bagong Aprubadong Ad",
+"Browse Marketplace":"Tingnan ang Marketplace","All Categories":"Lahat ng Kategorya","All UAE Locations":"Lahat ng Lokasyon sa UAE","Post an Advertisement":"Mag-post ng Anunsyo",
+"Ad Title *":"Pamagat ng Ad *","Category *":"Kategorya *","Description *":"Paglalarawan *","Location *":"Lokasyon *","Price in AED (optional)":"Presyo sa AED (opsyonal)",
+"Contact phone / WhatsApp *":"Telepono / WhatsApp *","Photo or video (optional)":"Larawan o video (opsyonal)","Submit for Approval":"Isumite para Aprubahan",
+"Continue with Google":"Magpatuloy gamit ang Google","Phone Login":"Login sa Telepono","Send OTP":"Ipadala ang OTP","Verify OTP":"I-verify ang OTP","Sign Out":"Mag-sign Out","My Advertisements":"Aking mga Ad",
+"Pending Ads":"Mga Nakabinbing Ad","Approved Ads":"Mga Aprubadong Ad","Rejected Ads":"Mga Tinanggihang Ad","All Ads":"Lahat ng Ad","Refresh":"I-refresh",
+"Message Seller":"I-message ang Seller","Report":"I-report","Approve":"Aprubahan","Reject":"Tanggihan","Delete":"Burahin","Send Message":"Ipadala ang Mensahe",
+"Search copper, aluminum, batteries...":"Maghanap ng copper, aluminum, batteries...","Write your message...":"Isulat ang iyong mensahe..."
+},
+ne:{
+"Language":"भाषा","Home":"गृहपृष्ठ","Browse Ads":"विज्ञापन हेर्नुहोस्","Post Ad":"विज्ञापन राख्नुहोस्","Messages":"सन्देशहरू","My Account":"मेरो खाता","Admin":"प्रशासक",
+"Welcome to Scrap Market UAE":"Scrap Market UAE मा स्वागत छ","Explore Ads":"विज्ञापन हेर्नुहोस्","Scrap & Recycling":"स्क्र्याप र रिसाइक्लिङ","Parts & Machinery":"पार्टपुर्जा र मेसिनरी","Used Goods":"प्रयोग गरिएका सामान","Recently Approved Ads":"हालै स्वीकृत विज्ञापन",
+"Browse Marketplace":"बजार हेर्नुहोस्","All Categories":"सबै श्रेणी","All UAE Locations":"UAE का सबै स्थान","Post an Advertisement":"विज्ञापन पोस्ट गर्नुहोस्",
+"Ad Title *":"विज्ञापन शीर्षक *","Category *":"श्रेणी *","Description *":"विवरण *","Location *":"स्थान *","Price in AED (optional)":"AED मा मूल्य (ऐच्छिक)",
+"Contact phone / WhatsApp *":"फोन / WhatsApp *","Photo or video (optional)":"फोटो वा भिडियो (ऐच्छिक)","Submit for Approval":"स्वीकृतिका लागि पठाउनुहोस्",
+"Continue with Google":"Google मार्फत जारी राख्नुहोस्","Phone Login":"फोन लगइन","Send OTP":"OTP पठाउनुहोस्","Verify OTP":"OTP प्रमाणित गर्नुहोस्","Sign Out":"लगआउट","My Advertisements":"मेरा विज्ञापन",
+"Pending Ads":"प्रतीक्षामा रहेका विज्ञापन","Approved Ads":"स्वीकृत विज्ञापन","Rejected Ads":"अस्वीकृत विज्ञापन","All Ads":"सबै विज्ञापन","Refresh":"रिफ्रेस",
+"Message Seller":"बिक्रेतालाई सन्देश","Report":"रिपोर्ट","Approve":"स्वीकृत गर्नुहोस्","Reject":"अस्वीकार गर्नुहोस्","Delete":"मेटाउनुहोस्","Send Message":"सन्देश पठाउनुहोस्",
+"Search copper, aluminum, batteries...":"तामा, एल्युमिनियम, ब्याट्री खोज्नुहोस्...","Write your message...":"आफ्नो सन्देश लेख्नुहोस्..."
+},
+ml:{
+"Language":"ഭാഷ","Home":"ഹോം","Browse Ads":"പരസ്യങ്ങൾ കാണുക","Post Ad":"പരസ്യം ചേർക്കുക","Messages":"സന്ദേശങ്ങൾ","My Account":"എന്റെ അക്കൗണ്ട്","Admin":"അഡ്മിൻ",
+"Welcome to Scrap Market UAE":"Scrap Market UAE-ലേക്ക് സ്വാഗതം","Explore Ads":"പരസ്യങ്ങൾ പരിശോധിക്കുക","Scrap & Recycling":"സ്ക്രാപ്പ് & റീസൈക്ലിംഗ്","Parts & Machinery":"പാർട്സ് & മെഷിനറി","Used Goods":"ഉപയോഗിച്ച സാധനങ്ങൾ","Recently Approved Ads":"പുതിയ അംഗീകൃത പരസ്യങ്ങൾ",
+"Browse Marketplace":"മാർക്കറ്റ് കാണുക","All Categories":"എല്ലാ വിഭാഗങ്ങളും","All UAE Locations":"UAE-യിലെ എല്ലാ സ്ഥലങ്ങളും","Post an Advertisement":"പരസ്യം പ്രസിദ്ധീകരിക്കുക",
+"Ad Title *":"പരസ്യത്തിന്റെ തലക്കെട്ട് *","Category *":"വിഭാഗം *","Description *":"വിവരണം *","Location *":"സ്ഥലം *","Price in AED (optional)":"AED വില (ഐച്ഛികം)",
+"Contact phone / WhatsApp *":"ഫോൺ / WhatsApp *","Photo or video (optional)":"ഫോട്ടോ അല്ലെങ്കിൽ വീഡിയോ (ഐച്ഛികം)","Submit for Approval":"അംഗീകാരത്തിനായി സമർപ്പിക്കുക",
+"Continue with Google":"Google ഉപയോഗിച്ച് തുടരുക","Phone Login":"ഫോൺ ലോഗിൻ","Send OTP":"OTP അയയ്ക്കുക","Verify OTP":"OTP സ്ഥിരീകരിക്കുക","Sign Out":"സൈൻ ഔട്ട്","My Advertisements":"എന്റെ പരസ്യങ്ങൾ",
+"Pending Ads":"കാത്തിരിക്കുന്ന പരസ്യങ്ങൾ","Approved Ads":"അംഗീകരിച്ച പരസ്യങ്ങൾ","Rejected Ads":"നിരസിച്ച പരസ്യങ്ങൾ","All Ads":"എല്ലാ പരസ്യങ്ങളും","Refresh":"പുതുക്കുക",
+"Message Seller":"വിൽപ്പനക്കാരന് സന്ദേശം","Report":"റിപ്പോർട്ട്","Approve":"അംഗീകരിക്കുക","Reject":"നിരസിക്കുക","Delete":"ഇല്ലാതാക്കുക","Send Message":"സന്ദേശം അയയ്ക്കുക",
+"Search copper, aluminum, batteries...":"കോപ്പർ, അലുമിനിയം, ബാറ്ററികൾ തിരയുക...","Write your message...":"സന്ദേശം എഴുതുക..."
+},
+ta:{
+"Language":"மொழி","Home":"முகப்பு","Browse Ads":"விளம்பரங்களைப் பார்க்க","Post Ad":"விளம்பரம் இடு","Messages":"செய்திகள்","My Account":"என் கணக்கு","Admin":"நிர்வாகம்",
+"Welcome to Scrap Market UAE":"Scrap Market UAE-க்கு வரவேற்கிறோம்","Explore Ads":"விளம்பரங்களைப் பார்க்க","Scrap & Recycling":"ஸ்கிராப் மற்றும் மறுசுழற்சி","Parts & Machinery":"உதிரிபாகங்கள் மற்றும் இயந்திரங்கள்","Used Goods":"பயன்படுத்திய பொருட்கள்","Recently Approved Ads":"சமீபத்தில் அங்கீகரிக்கப்பட்ட விளம்பரங்கள்",
+"Browse Marketplace":"சந்தையைப் பார்க்க","All Categories":"அனைத்து வகைகள்","All UAE Locations":"UAE முழுவதும்","Post an Advertisement":"விளம்பரம் வெளியிடு",
+"Ad Title *":"விளம்பரத் தலைப்பு *","Category *":"வகை *","Description *":"விளக்கம் *","Location *":"இடம் *","Price in AED (optional)":"AED விலை (விருப்பம்)",
+"Contact phone / WhatsApp *":"தொலைபேசி / WhatsApp *","Photo or video (optional)":"படம் அல்லது வீடியோ (விருப்பம்)","Submit for Approval":"ஒப்புதலுக்கு அனுப்பு",
+"Continue with Google":"Google மூலம் தொடரவும்","Phone Login":"தொலைபேசி உள்நுழைவு","Send OTP":"OTP அனுப்பு","Verify OTP":"OTP சரிபார்","Sign Out":"வெளியேறு","My Advertisements":"எனது விளம்பரங்கள்",
+"Pending Ads":"நிலுவை விளம்பரங்கள்","Approved Ads":"அங்கீகரிக்கப்பட்ட விளம்பரங்கள்","Rejected Ads":"நிராகரிக்கப்பட்ட விளம்பரங்கள்","All Ads":"அனைத்து விளம்பரங்கள்","Refresh":"புதுப்பி",
+"Message Seller":"விற்பனையாளருக்கு செய்தி","Report":"புகார்","Approve":"ஒப்புதல்","Reject":"நிராகரி","Delete":"நீக்கு","Send Message":"செய்தி அனுப்பு",
+"Search copper, aluminum, batteries...":"செம்பு, அலுமினியம், பேட்டரிகளைத் தேடு...","Write your message...":"உங்கள் செய்தியை எழுதுங்கள்..."
+},
+te:{
+"Language":"భాష","Home":"హోమ్","Browse Ads":"ప్రకటనలు చూడండి","Post Ad":"ప్రకటన పోస్ట్ చేయండి","Messages":"సందేశాలు","My Account":"నా ఖాతా","Admin":"అడ్మిన్",
+"Welcome to Scrap Market UAE":"Scrap Market UAE కు స్వాగతం","Explore Ads":"ప్రకటనలను చూడండి","Scrap & Recycling":"స్క్రాప్ & రీసైక్లింగ్","Parts & Machinery":"పార్ట్స్ & యంత్రాలు","Used Goods":"వాడిన వస్తువులు","Recently Approved Ads":"ఇటీవల ఆమోదించిన ప్రకటనలు",
+"Browse Marketplace":"మార్కెట్ చూడండి","All Categories":"అన్ని వర్గాలు","All UAE Locations":"UAE లోని అన్ని ప్రాంతాలు","Post an Advertisement":"ప్రకటనను పోస్ట్ చేయండి",
+"Ad Title *":"ప్రకటన శీర్షిక *","Category *":"వర్గం *","Description *":"వివరణ *","Location *":"ప్రాంతం *","Price in AED (optional)":"AED ధర (ఐచ్ఛికం)",
+"Contact phone / WhatsApp *":"ఫోన్ / WhatsApp *","Photo or video (optional)":"ఫోటో లేదా వీడియో (ఐచ్ఛికం)","Submit for Approval":"ఆమోదం కోసం పంపండి",
+"Continue with Google":"Google తో కొనసాగించండి","Phone Login":"ఫోన్ లాగిన్","Send OTP":"OTP పంపండి","Verify OTP":"OTP ధృవీకరించండి","Sign Out":"సైన్ అవుట్","My Advertisements":"నా ప్రకటనలు",
+"Pending Ads":"పెండింగ్ ప్రకటనలు","Approved Ads":"ఆమోదించిన ప్రకటనలు","Rejected Ads":"తిరస్కరించిన ప్రకటనలు","All Ads":"అన్ని ప్రకటనలు","Refresh":"రిఫ్రెష్",
+"Message Seller":"విక్రేతకు సందేశం","Report":"రిపోర్ట్","Approve":"ఆమోదించండి","Reject":"తిరస్కరించండి","Delete":"తొలగించండి","Send Message":"సందేశం పంపండి",
+"Search copper, aluminum, batteries...":"రాగి, అల్యూమినియం, బ్యాటరీలను వెతకండి...","Write your message...":"మీ సందేశాన్ని రాయండి..."
+}
+};
+const BASE_TEXT = new Map();
+function setLanguage(lang){
+ const dict=LANG_TEXT[lang]||{};
+ document.documentElement.lang=lang;
+ document.documentElement.dir=lang==="ar"||lang==="ur"?"rtl":"ltr";
+ document.body.style.textAlign=(lang==="ar"||lang==="ur")?"right":"left";
+ const walker=document.createTreeWalker(document.body,NodeFilter.SHOW_TEXT);
+ while(walker.nextNode()){
+  const node=walker.currentNode;
+  if(!BASE_TEXT.has(node))BASE_TEXT.set(node,node.nodeValue);
+  const original=BASE_TEXT.get(node).trim();
+  if(!original)continue;
+  const translated=dict[original];
+  if(translated)node.nodeValue=node.nodeValue.replace(original,translated);
+  else if(lang==="en")node.nodeValue=BASE_TEXT.get(node);
+ }
+ document.querySelectorAll("input[placeholder],textarea[placeholder]").forEach(el=>{
+  if(!el.dataset.originalPlaceholder)el.dataset.originalPlaceholder=el.placeholder;
+  el.placeholder=lang==="en"?el.dataset.originalPlaceholder:(dict[el.dataset.originalPlaceholder]||el.dataset.originalPlaceholder);
+ });
+ document.querySelectorAll("select option").forEach(opt=>{
+  if(!opt.dataset.originalText)opt.dataset.originalText=opt.textContent;
+  opt.textContent=lang==="en"?opt.dataset.originalText:(dict[opt.dataset.originalText]||opt.dataset.originalText);
+ });
+ localStorage.setItem("scrapMarketLanguage",lang);
+ const picker=document.getElementById("languageSelect");if(picker&&picker.value!==lang)picker.value=lang;
+}
+
 const SUPABASE_URL="https://bmukrleytmnqzqyhlrjz.supabase.co";
 const SUPABASE_KEY="sb_publishable_Cd0xdKpEc7ARpLbYyykHog_fNyb_JtR";
 const ADMIN_EMAIL="babaldhahidscrap@gmail.com";
@@ -354,7 +502,7 @@ async function closeReport(id){
  await refreshAdmin();
 }
 db.auth.onAuthStateChange(()=>{setTimeout(refreshAuth,0)});
-(async()=>{await refreshAuth();await loadHomeAds()})();
+(async()=>{setLanguage(localStorage.getItem("scrapMarketLanguage")||"en");await refreshAuth();await loadHomeAds()})();
 </script>
 </body>
 </html>
