@@ -4,6 +4,11 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#123d32">
+<link rel="manifest" href="./manifest.json">
+<link rel="icon" href="./icon.svg" type="image/svg+xml">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="Scrap Market">
 <meta name="description" content="Scrap Market UAE - Scrap, recycling materials, vehicle parts and used goods marketplace.">
 <title>Scrap Market UAE</title>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
@@ -582,6 +587,7 @@ async function closeReport(id){
 }
 db.auth.onAuthStateChange(()=>{setTimeout(refreshAuth,0)});
 (async()=>{setLanguage(localStorage.getItem("scrapMarketLanguage")||"en");await refreshAuth();await loadHomeAds()})();
+if("serviceWorker" in navigator){window.addEventListener("load",()=>navigator.serviceWorker.register("./service-worker.js").catch(error=>console.warn("Service worker registration failed:",error)));}
 </script>
 </body>
 </html>
