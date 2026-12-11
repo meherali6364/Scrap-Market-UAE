@@ -385,7 +385,7 @@ function scrapPublicCard(ad){
 }
 function adCard(ad,isAdmin=false){
  const status=String(ad.status||"pending");
- const whatsappDigits=String(ad.contact_phone||"").replace(/\\D/g,"");
+ const whatsappDigits=String(ad.contact_phone||"").replace(/\D/g,"");
  const whatsappButton=!isAdmin&&whatsappDigits?`<a class="btn small" href="https://wa.me/${whatsappDigits}?text=${encodeURIComponent("Hello, I am interested in your "+(ad.title||"advertisement")+" on Scrap Market UAE.")}" target="_blank" rel="noopener">WhatsApp</a>`:"";
  const adminButtons=isAdmin?`<div class="ad-actions"><button class="btn small gold" onclick="setAdStatus('${safe(ad.id)}','approved')">Approve</button><button class="btn small light" onclick="setAdStatus('${safe(ad.id)}','rejected')">Reject</button><button class="btn small red" onclick="removeAd('${safe(ad.id)}')">Delete</button></div>`:"";
  const userButtons=!isAdmin&&user&&ad.user_id!==user.id?`<div class="ad-actions"><button class="btn small light" onclick="openChat('${safe(ad.id)}','${safe(ad.user_id)}','${safe(ad.title)}')">Message Seller</button><button class="btn small light" onclick="reportAd('${safe(ad.id)}')">Report</button></div>`:"";
