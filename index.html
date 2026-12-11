@@ -1984,5 +1984,6 @@ db.auth.onAuthStateChange(()=>{setTimeout(refreshAuth,0)});
 (async()=>{setLanguage(localStorage.getItem("scrapMarketLanguage")||"en");await refreshAuth();await loadHomeAds()})();
 if("serviceWorker" in navigator){window.addEventListener("load",()=>navigator.serviceWorker.register("./service-worker.js").catch(error=>console.warn("Service worker registration failed:",error)));}
 </script>
+<script src="./pwa-install.js"></script>
 </body>
 </html>
