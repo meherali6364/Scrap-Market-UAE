@@ -177,11 +177,13 @@ footer{background:var(--green);color:#fff;text-align:center;padding:24px 15px;fo
         <div class="stat"><strong id="countScrapAds">0</strong><span>Legacy Scrap Ads</span></div>
       </div>
       <h3 class="sub-title">Website Analytics</h3>
-      <p class="hint">Anonymous page visits only. No names, phone numbers or message contents are collected.</p>
+      <p class="hint">Anonymous page visits, ad views and ad-button clicks only. No names, phone numbers or message contents are collected.</p>
       <div class="stats">
         <div class="stat"><strong id="countVisitors7d">—</strong><span>Unique Visitors · 7 Days</span></div>
         <div class="stat"><strong id="countViews7d">—</strong><span>Page Views · 7 Days</span></div>
         <div class="stat"><strong id="countViewsToday">—</strong><span>Page Views · Today</span></div>
+        <div class="stat"><strong id="countAdImpressions7d">—</strong><span>Ad Impressions · 7 Days</span></div>
+        <div class="stat"><strong id="countAdClicks7d">—</strong><span>Ad Clicks · 7 Days</span></div>
       </div>
       <button class="btn light small" onclick="refreshAnalytics()">Refresh Analytics</button>
       <hr>
@@ -1823,6 +1825,49 @@ function trackPageView(page){
    .then(({error})=>{if(error)console.warn("Analytics event not recorded:",error.message)});
  }catch(error){console.warn("Analytics unavailable:",error)}
 }
+
+const trackedAdImpressions=new Set();
+function getAnalyticsVisitorId(){
+ let id=localStorage.getItem("scrapMarketVisitorId");
+ if(!id){
+  id=window.crypto&&crypto.randomUUID?crypto.randomUUID():("xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx").replace(/[xy]/g,c=>{const r=Math.random()*16|0;return(c==="x"?r:(r&3|8)).toString(16)});
+  localStorage.setItem("scrapMarketVisitorId",id);
+ }
+ return id;
+}
+function trackAdEvent(eventType,adId,adSource){
+ try{
+  db.from("site_analytics_events").insert({visitor_id:getAnalyticsVisitorId(),event_type:eventType,page:document.querySelector(".page.active")?.id?.replace("page-","")||"home",ad_id:String(adId||"").slice(0,100),ad_source:String(adSource||"ads").slice(0,30)})
+   .then(({error})=>{if(error)console.warn("Ad analytics not recorded:",error.message)});
+ }catch(error){console.warn("Ad analytics unavailable:",error)}
+}
+function watchAdCards(containerId){
+ const container=el(containerId);if(!container)return;
+ container.querySelectorAll("[data-ad-id][data-ad-source]").forEach(card=>{
+  const key=containerId+":"+card.dataset.adSource+":"+card.dataset.adId;
+  if("IntersectionObserver" in window){
+   const observer=new IntersectionObserver(entries=>{
+    entries.forEach(entry=>{
+     if(entry.isIntersecting&&!trackedAdImpressions.has(key)){
+      trackedAdImpressions.add(key);
+      trackAdEvent("ad_impression",card.dataset.adId,card.dataset.adSource);
+      observer.unobserve(card);
+     }
+    });
+   },{threshold:0.35});
+   observer.observe(card);
+  }else if(!trackedAdImpressions.has(key)){
+   trackedAdImpressions.add(key);trackAdEvent("ad_impression",card.dataset.adId,card.dataset.adSource);
+  }
+  if(!card.dataset.clickTracking){
+   card.dataset.clickTracking="1";
+   card.addEventListener("click",event=>{
+    if(event.target.closest("a,button"))trackAdEvent("ad_click",card.dataset.adId,card.dataset.adSource);
+   });
+  }
+ });
+}
+
 let user=null,isAdmin=false,approvedAds=[],approvedScrapAds=[],chatRefresh=null;
 
 function el(id){return document.getElementById(id)}
@@ -1850,7 +1895,7 @@ function scrapPublicCard(ad){
  const phone=String(ad.phone||"").replace(/[^0-9]/g,"");
  const contact=phone?'<a class="btn small light" href="https://wa.me/'+phone+'" target="_blank" rel="noopener">WhatsApp Seller</a>':'<span class="hint">Contact seller through marketplace messages</span>';
  const image=ad.image_url?'<img class="ad-media" src="'+safe(ad.image_url)+'" alt="Scrap advertisement" loading="lazy">':'<div class="ad-placeholder"><div class="ad-placeholder-icon">♻️</div><span class="ad-placeholder-label">SCRAP MARKET UAE</span></div>';
- return '<article class="ad-card">'+image+'<div class="ad-content"><h3>'+safe(ad.material||"Scrap")+'</h3><div class="ad-desc">'+safe(ad.details||"")+'</div><div class="ad-location">📍 '+safe(ad.location||"")+'</div><div class="meta">Quantity: '+safe(ad.quantity||"—")+'</div><div class="price">'+(ad.price?safe(ad.price):"Contact for price")+'</div><div class="meta">Seller: '+safe(ad.seller_name||"")+'</div><div class="ad-actions">'+contact+'</div></div></article>';
+ return '<article class="ad-card" data-ad-id="'+safe(ad.id)+'" data-ad-source="scrap_ads">'+image+'<div class="ad-content"><h3>'+safe(ad.material||"Scrap")+'</h3><div class="ad-desc">'+safe(ad.details||"")+'</div><div class="ad-location">📍 '+safe(ad.location||"")+'</div><div class="meta">Quantity: '+safe(ad.quantity||"—")+'</div><div class="price">'+(ad.price?safe(ad.price):"Contact for price")+'</div><div class="meta">Seller: '+safe(ad.seller_name||"")+'</div><div class="ad-actions">'+contact+'</div></div></article>';
 }
 function adCard(ad,isAdmin=false){
  const status=String(ad.status||"pending");
@@ -1860,7 +1905,7 @@ function adCard(ad,isAdmin=false){
  const expiryInfo=ad.status==="approved"?(expired?"<div class='meta'>Expired · "+new Date(ad.expires_at).toLocaleDateString()+"</div>":"<div class='meta'>Expires in "+daysLeft+" day"+(daysLeft===1?"":"s")+"</div>"):"";
  const renewButton=!isAdmin&&user&&ad.user_id===user.id&&ad.status==="approved"&&expired?"<div class='ad-actions'><button class='btn small gold' onclick=\"renewAd('"+safe(ad.id)+"')\">Renew for 15 days</button></div>":"";
  const userButtons=!isAdmin&&user&&ad.user_id!==user.id?`<div class="ad-actions"><button class="btn small light" onclick="openChat('${safe(ad.id)}','${safe(ad.user_id)}','${safe(ad.title)}')">Message Seller</button><button class="btn small light" onclick="reportAd('${safe(ad.id)}')">Report</button></div>`:"";
- return `<article class="ad-card">${mediaHtml(ad)}<div class="ad-content"><h3>${safe(ad.title)}</h3><div class="ad-desc">${safe(ad.description)}</div><div class="ad-category-line"><span class="ad-category">${safe(ad.category)}</span><span class="ad-location">📍 ${safe(ad.location)}</span></div><div class="price">${ad.price!==null&&ad.price!==undefined&&ad.price!==""?"AED "+safe(ad.price):"Contact for price"}</div><span class="pill ${safe(status)}">${safe(status.toUpperCase())}</span>${isAdmin?`<div class="meta">Seller ID: ${safe(ad.user_id)}</div>`:""}${adminButtons}${expiryInfo}${renewButton}${userButtons}</div></article>`;
+ return `<article class="ad-card" data-ad-id="${safe(ad.id)}" data-ad-source="ads">${mediaHtml(ad)}<div class="ad-content"><h3>${safe(ad.title)}</h3><div class="ad-desc">${safe(ad.description)}</div><div class="ad-category-line"><span class="ad-category">${safe(ad.category)}</span><span class="ad-location">📍 ${safe(ad.location)}</span></div><div class="price">${ad.price!==null&&ad.price!==undefined&&ad.price!==""?"AED "+safe(ad.price):"Contact for price"}</div><span class="pill ${safe(status)}">${safe(status.toUpperCase())}</span>${isAdmin?`<div class="meta">Seller ID: ${safe(ad.user_id)}</div>`:""}${adminButtons}${expiryInfo}${renewButton}${userButtons}</div></article>`;
 }
 async function refreshAuth(){
  const {data}=await db.auth.getSession();user=data.session?.user||null;
@@ -1894,6 +1939,7 @@ async function loadHomeAds(){
  if(ads.error&&scrap.error){el("homeAds").innerHTML=`<p class="hint">${safe(ads.error.message)}</p>`;return}
  const cards=[...(ads.data||[]).map(a=>adCard(a)),...(scrap.data||[]).map(scrapPublicCard)];
  el("homeAds").innerHTML=cards.length?cards.join(""):"<p class='hint'>No approved ads yet. Be the first to post.</p>";
+ watchAdCards("homeAds");
 }
 async function loadBrowseAds(){
  const [ads,scrap]=await Promise.all([db.from("ads").select("id,user_id,title,category,description,price,contact_phone,location,image_url,video_url,media_type,status,created_at,expires_at").eq("status","approved").gt("expires_at",new Date().toISOString()).order("created_at",{ascending:false}),db.from("scrap_ads").select("id,seller_name,material,location,quantity,price,phone,details,image_url,status,created_at").eq("status","approved").order("created_at",{ascending:false})]);
@@ -1907,6 +1953,7 @@ function renderBrowse(){
  const scrapItems=approvedScrapAds.filter(a=>{const material=String(a.material||"").toLowerCase().replace("aluminium","aluminum");return (!cat||cat==="Scrap Metal"||material.includes(wantedCategory))&&(!loc||(a.location||"").toLowerCase().includes(loc.toLowerCase()))&&(!q||[a.material,a.details,a.seller_name,a.location,a.quantity].join(" ").toLowerCase().includes(q));});
  const cards=[...items.map(a=>adCard(a)),...scrapItems.map(scrapPublicCard)];
  el("browseAds").innerHTML=cards.length?cards.join(""):"<p class='hint'>No matching approved advertisements found.</p>";
+ watchAdCards("browseAds");
 }
 async function loadMyAds(){
  if(!user){el("sellerExpiryNotice").innerHTML="";el("myAds").innerHTML="<p class='hint'>Sign in to see your advertisements.</p>";return}
@@ -2015,7 +2062,7 @@ async function refreshAnalytics(){
  if(!admin())return;
  const since=new Date(Date.now()-7*86400000).toISOString();
  const today=new Date();today.setHours(0,0,0,0);
- const {data,error}=await db.from("site_analytics_events").select("visitor_id,created_at").gte("created_at",since);
+ const {data,error}=await db.from("site_analytics_events").select("visitor_id,created_at,event_type").gte("created_at",since);
  if(error){
   el("countVisitors7d").textContent="—";
   el("countViews7d").textContent="—";
@@ -2024,9 +2071,12 @@ async function refreshAnalytics(){
   return;
  }
  const rows=data||[];
- el("countVisitors7d").textContent=new Set(rows.map(x=>x.visitor_id)).size;
- el("countViews7d").textContent=rows.length;
- el("countViewsToday").textContent=rows.filter(x=>new Date(x.created_at)>=today).length;
+ const pageViews=rows.filter(x=>x.event_type==="page_view");
+ el("countVisitors7d").textContent=new Set(pageViews.map(x=>x.visitor_id)).size;
+ el("countViews7d").textContent=pageViews.length;
+ el("countViewsToday").textContent=pageViews.filter(x=>new Date(x.created_at)>=today).length;
+ el("countAdImpressions7d").textContent=rows.filter(x=>x.event_type==="ad_impression").length;
+ el("countAdClicks7d").textContent=rows.filter(x=>x.event_type==="ad_click").length;
 }
 async function refreshAdmin(){
  if(!admin()){el("adminDenied").classList.remove("hidden");el("adminPanel").classList.add("hidden");return}
