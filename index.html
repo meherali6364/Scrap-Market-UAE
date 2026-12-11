@@ -1811,8 +1811,12 @@ function scrapPublicCard(ad){
 function adCard(ad,isAdmin=false){
  const status=String(ad.status||"pending");
  const adminButtons=isAdmin?`<div class="ad-actions"><button class="btn small gold" onclick="setAdStatus('${safe(ad.id)}','approved')">Approve</button><button class="btn small light" onclick="setAdStatus('${safe(ad.id)}','rejected')">Reject</button><button class="btn small red" onclick="removeAd('${safe(ad.id)}')">Remove / Sold</button></div>`:"";
+ const expired=ad.expires_at&&new Date(ad.expires_at)<=new Date();
+ const daysLeft=ad.expires_at?Math.max(0,Math.ceil((new Date(ad.expires_at)-Date.now())/86400000)):15;
+ const expiryInfo=ad.status==="approved"?(expired?"<div class='meta'>Expired · "+new Date(ad.expires_at).toLocaleDateString()+"</div>":"<div class='meta'>Expires in "+daysLeft+" day"+(daysLeft===1?"":"s")+"</div>"):"";
+ const renewButton=!isAdmin&&user&&ad.user_id===user.id&&ad.status==="approved"&&expired?"<div class='ad-actions'><button class='btn small gold' onclick=\"renewAd('"+safe(ad.id)+"')\">Renew for 15 days</button></div>":"";
  const userButtons=!isAdmin&&user&&ad.user_id!==user.id?`<div class="ad-actions"><button class="btn small light" onclick="openChat('${safe(ad.id)}','${safe(ad.user_id)}','${safe(ad.title)}')">Message Seller</button><button class="btn small light" onclick="reportAd('${safe(ad.id)}')">Report</button></div>`:"";
- return `<article class="ad-card">${mediaHtml(ad)}<div class="ad-content"><h3>${safe(ad.title)}</h3><div class="ad-desc">${safe(ad.description)}</div><div class="ad-category-line"><span class="ad-category">${safe(ad.category)}</span><span class="ad-location">📍 ${safe(ad.location)}</span></div><div class="price">${ad.price!==null&&ad.price!==undefined&&ad.price!==""?"AED "+safe(ad.price):"Contact for price"}</div><span class="pill ${safe(status)}">${safe(status.toUpperCase())}</span>${isAdmin?`<div class="meta">Seller ID: ${safe(ad.user_id)}</div>`:""}${adminButtons}${userButtons}</div></article>`;
+ return `<article class="ad-card">${mediaHtml(ad)}<div class="ad-content"><h3>${safe(ad.title)}</h3><div class="ad-desc">${safe(ad.description)}</div><div class="ad-category-line"><span class="ad-category">${safe(ad.category)}</span><span class="ad-location">📍 ${safe(ad.location)}</span></div><div class="price">${ad.price!==null&&ad.price!==undefined&&ad.price!==""?"AED "+safe(ad.price):"Contact for price"}</div><span class="pill ${safe(status)}">${safe(status.toUpperCase())}</span>${isAdmin?`<div class="meta">Seller ID: ${safe(ad.user_id)}</div>`:""}${adminButtons}${expiryInfo}${renewButton}${userButtons}</div></article>`;
 }
 async function refreshAuth(){
  const {data}=await db.auth.getSession();user=data.session?.user||null;
@@ -1842,13 +1846,13 @@ async function verifyPhoneOtp(){
 }
 async function logout(){const {error}=await db.auth.signOut();if(error)return say(error.message);user=null;await refreshAuth();showPage("home")}
 async function loadHomeAds(){
- const [ads,scrap]=await Promise.all([db.from("ads").select("id,user_id,title,category,description,price,contact_phone,location,image_url,video_url,media_type,status,created_at").eq("status","approved").order("created_at",{ascending:false}).limit(6),db.from("scrap_ads").select("id,seller_name,material,location,quantity,price,phone,details,image_url,status,created_at").eq("status","approved").order("created_at",{ascending:false}).limit(6)]);
+ const [ads,scrap]=await Promise.all([db.from("ads").select("id,user_id,title,category,description,price,contact_phone,location,image_url,video_url,media_type,status,created_at,expires_at").eq("status","approved").gt("expires_at",new Date().toISOString()).order("created_at",{ascending:false}).limit(6),db.from("scrap_ads").select("id,seller_name,material,location,quantity,price,phone,details,image_url,status,created_at").eq("status","approved").order("created_at",{ascending:false}).limit(6)]);
  if(ads.error&&scrap.error){el("homeAds").innerHTML=`<p class="hint">${safe(ads.error.message)}</p>`;return}
  const cards=[...(ads.data||[]).map(a=>adCard(a)),...(scrap.data||[]).map(scrapPublicCard)];
  el("homeAds").innerHTML=cards.length?cards.join(""):"<p class='hint'>No approved ads yet. Be the first to post.</p>";
 }
 async function loadBrowseAds(){
- const [ads,scrap]=await Promise.all([db.from("ads").select("id,user_id,title,category,description,price,contact_phone,location,image_url,video_url,media_type,status,created_at").eq("status","approved").order("created_at",{ascending:false}),db.from("scrap_ads").select("id,seller_name,material,location,quantity,price,phone,details,image_url,status,created_at").eq("status","approved").order("created_at",{ascending:false})]);
+ const [ads,scrap]=await Promise.all([db.from("ads").select("id,user_id,title,category,description,price,contact_phone,location,image_url,video_url,media_type,status,created_at,expires_at").eq("status","approved").gt("expires_at",new Date().toISOString()).order("created_at",{ascending:false}),db.from("scrap_ads").select("id,seller_name,material,location,quantity,price,phone,details,image_url,status,created_at").eq("status","approved").order("created_at",{ascending:false})]);
  if(ads.error&&scrap.error){el("browseAds").innerHTML=`<p class="hint">${safe(ads.error.message)}</p>`;return}
  approvedAds=ads.data||[];approvedScrapAds=scrap.data||[];renderBrowse();
 }
@@ -1862,7 +1866,7 @@ function renderBrowse(){
 }
 async function loadMyAds(){
  if(!user){el("myAds").innerHTML="<p class='hint'>Sign in to see your advertisements.</p>";return}
- const {data,error}=await db.from("ads").select("id,user_id,title,category,description,price,contact_phone,location,image_url,video_url,media_type,status,created_at").eq("user_id",user.id).order("created_at",{ascending:false});
+ const {data,error}=await db.from("ads").select("id,user_id,title,category,description,price,contact_phone,location,image_url,video_url,media_type,status,created_at,expires_at").eq("user_id",user.id).order("created_at",{ascending:false});
  el("myAds").innerHTML=error?`<p class="hint">${safe(error.message)}</p>`:(data?.length?`<div class="grid">${data.map(a=>adCard(a)).join("")}</div>`:"<p class='hint'>You have not posted any advertisements yet.</p>");
 }
 const forbidden=["car rental","rent a car","vehicle rental","property for rent","house for rent","apartment for rent","real estate","clothing business","garments","restaurant","used car for sale","car for sale","selling my car","normal car sale"];
@@ -1908,6 +1912,14 @@ el("adForm").addEventListener("submit",async e=>{
  }catch(err){say("Could not submit ad: "+(err.message||err))}
  finally{button.disabled=false;button.textContent="Submit for Approval"}
 });
+async function renewAd(adId){
+ if(!user)return say("Please sign in first.");
+ if(!confirm("Renew this approved advertisement for another 15 days?"))return;
+ const {data,error}=await db.rpc("renew_own_ad",{p_ad_id:adId});
+ if(error)return say("Could not renew ad: "+error.message);
+ say("Advertisement renewed for 15 days.");
+ await loadMyAds();await loadHomeAds();await loadBrowseAds();
+}
 async function openChat(adId,receiverId,title){
  if(!user)return say("Please sign in first.");
  if(receiverId===user.id)return say("This is your own advertisement.");
@@ -1951,7 +1963,7 @@ async function refreshAdmin(){
  if(!admin()){el("adminDenied").classList.remove("hidden");el("adminPanel").classList.add("hidden");return}
  el("adminDenied").classList.add("hidden");el("adminPanel").classList.remove("hidden");
  const [ads,reports,scrapAds]=await Promise.all([
-  db.from("ads").select("id,user_id,title,category,description,price,contact_phone,location,image_url,video_url,media_type,status,created_at").order("created_at",{ascending:false}),
+  db.from("ads").select("id,user_id,title,category,description,price,contact_phone,location,image_url,video_url,media_type,status,created_at,expires_at").order("created_at",{ascending:false}),
   db.from("ad_reports").select("*").order("created_at",{ascending:false}),
   db.from("scrap_ads").select("id,seller_name,material,location,quantity,price,phone,details,image_url,status,created_at").order("created_at",{ascending:false})
  ]);
@@ -1966,7 +1978,7 @@ async function refreshAdmin(){
 async function loadAdminAds(existing){
  if(!admin())return;
  let data=existing;
- if(!data){const {data:d,error}=await db.from("ads").select("id,user_id,title,category,description,price,contact_phone,location,image_url,video_url,media_type,status,created_at").order("created_at",{ascending:false});if(error){el("adminAds").innerHTML=`<p class="hint">${safe(error.message)}</p>`;return}data=d||[]}
+ if(!data){const {data:d,error}=await db.from("ads").select("id,user_id,title,category,description,price,contact_phone,location,image_url,video_url,media_type,status,created_at,expires_at").order("created_at",{ascending:false});if(error){el("adminAds").innerHTML=`<p class="hint">${safe(error.message)}</p>`;return}data=d||[]}
  const filter=el("adminStatus").value,items=filter==="all"?data:data.filter(x=>x.status===filter);
  el("adminAds").innerHTML=items.length?items.map(a=>adCard(a,true)).join(""):"<p class='hint'>No ads in this section.</p>";
 }
