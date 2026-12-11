@@ -1810,11 +1810,9 @@ function scrapPublicCard(ad){
 }
 function adCard(ad,isAdmin=false){
  const status=String(ad.status||"pending");
- const phone=String(ad.contact_phone||"").replace(/[^0-9]/g,"");
- const whatsappButton=phone?`<a class="btn small light" href="https://wa.me/${phone}" target="_blank" rel="noopener">WhatsApp Seller</a>`:"";
- const adminButtons=isAdmin?`<div class="ad-actions"><button class="btn small gold" onclick="setAdStatus('${safe(ad.id)}','approved')">Approve</button><button class="btn small light" onclick="setAdStatus('${safe(ad.id)}','rejected')">Reject</button><button class="btn small red" onclick="removeAd('${safe(ad.id)}')">Delete</button></div>`:"";
+ const adminButtons=isAdmin?`<div class="ad-actions"><button class="btn small gold" onclick="setAdStatus('${safe(ad.id)}','approved')">Approve</button><button class="btn small light" onclick="setAdStatus('${safe(ad.id)}','rejected')">Reject</button><button class="btn small red" onclick="removeAd('${safe(ad.id)}')">Remove / Sold</button></div>`:"";
  const userButtons=!isAdmin&&user&&ad.user_id!==user.id?`<div class="ad-actions"><button class="btn small light" onclick="openChat('${safe(ad.id)}','${safe(ad.user_id)}','${safe(ad.title)}')">Message Seller</button><button class="btn small light" onclick="reportAd('${safe(ad.id)}')">Report</button></div>`:"";
- return `<article class="ad-card">${mediaHtml(ad)}<div class="ad-content"><h3>${safe(ad.title)}</h3><div class="ad-desc">${safe(ad.description)}</div><div class="ad-category-line"><span class="ad-category">${safe(ad.category)}</span><span class="ad-location">📍 ${safe(ad.location)}</span></div><div class="price">${ad.price!==null&&ad.price!==undefined&&ad.price!==""?"AED "+safe(ad.price):"Contact for price"}</div><span class="pill ${safe(status)}">${safe(status.toUpperCase())}</span>${isAdmin?`<div class="meta">Seller ID: ${safe(ad.user_id)}</div>`:""}${adminButtons}${whatsappButton}${userButtons}</div></article>`;
+ return `<article class="ad-card">${mediaHtml(ad)}<div class="ad-content"><h3>${safe(ad.title)}</h3><div class="ad-desc">${safe(ad.description)}</div><div class="ad-category-line"><span class="ad-category">${safe(ad.category)}</span><span class="ad-location">📍 ${safe(ad.location)}</span></div><div class="price">${ad.price!==null&&ad.price!==undefined&&ad.price!==""?"AED "+safe(ad.price):"Contact for price"}</div><span class="pill ${safe(status)}">${safe(status.toUpperCase())}</span>${isAdmin?`<div class="meta">Seller ID: ${safe(ad.user_id)}</div>`:""}${adminButtons}${userButtons}</div></article>`;
 }
 async function refreshAuth(){
  const {data}=await db.auth.getSession();user=data.session?.user||null;
