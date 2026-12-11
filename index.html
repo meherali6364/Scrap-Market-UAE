@@ -346,7 +346,8 @@ function setLanguage(lang){
  document.querySelectorAll("select option").forEach(opt=>{
   if(!opt.dataset.originalText)opt.dataset.originalText=opt.textContent;
   const original=opt.dataset.originalText;
-  opt.textContent=lang==="en"?original:(dict[original]||original);
+  const translatedOption=lang==="en"?original:(dict[original]||original);
+  if(opt.textContent!==translatedOption)opt.textContent=translatedOption;
  });
  document.querySelectorAll("[aria-label], [title]").forEach(el=>{
   if(el.hasAttribute("aria-label")){
