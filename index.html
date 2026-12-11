@@ -1950,18 +1950,17 @@ async function reportAd(adId){
 async function refreshAdmin(){
  if(!admin()){el("adminDenied").classList.remove("hidden");el("adminPanel").classList.add("hidden");return}
  el("adminDenied").classList.add("hidden");el("adminPanel").classList.remove("hidden");
- const [ads,msgs,reports,scrapAds]=await Promise.all([
+ const [ads,reports,scrapAds]=await Promise.all([
   db.from("ads").select("id,user_id,title,category,description,price,contact_phone,location,image_url,video_url,media_type,status,created_at").order("created_at",{ascending:false}),
-  db.from("messages").select("*").order("created_at",{ascending:false}).limit(100),
   db.from("ad_reports").select("*").order("created_at",{ascending:false}),
   db.from("scrap_ads").select("id,seller_name,material,location,quantity,price,phone,details,image_url,status,created_at").order("created_at",{ascending:false})
  ]);
  if(ads.error){el("adminAds").innerHTML=`<p class="hint">${safe(ads.error.message)}</p>`;return}
- const a=ads.data||[],m=msgs.data||[],r=reports.data||[],sa=scrapAds.data||[];
+ const a=ads.data||[],r=reports.data||[],sa=scrapAds.data||[];
  el("countAll").textContent=a.length+sa.length;el("countPending").textContent=a.filter(x=>x.status==="pending").length+sa.filter(x=>x.status==="pending").length;
- el("countUsers").textContent=new Set(a.map(x=>x.user_id)).size;el("countMessages").textContent=m.length;el("countReports").textContent=r.length;el("countScrapAds").textContent=sa.length;
+ el("countUsers").textContent=new Set(a.map(x=>x.user_id)).size;el("countMessages").textContent="—";el("countReports").textContent=r.length;el("countScrapAds").textContent=sa.length;
  await loadAdminAds(a);await loadAdminScrapAds(sa);
- el("adminMessageLog").innerHTML=msgs.error?`<p class="hint">${safe(msgs.error.message)}</p>`:(m.length?m.map(x=>`<div class="list-item"><strong>${safe(x.sender_id)}</strong> → ${safe(x.receiver_id)}<p>${safe(x.body)}</p><span class="meta">Ad: ${safe(x.ad_id)} · ${safe(x.created_at)}</span></div>`).join(""):"<p class='hint'>No messages.</p>");
+ el("adminMessageLog").innerHTML="<p class='hint'>Private conversations are visible only to their participants. Administrators cannot read message contents.</p>";
  el("adminReports").innerHTML=reports.error?`<p class="hint">${safe(reports.error.message)}</p>`:(r.length?r.map(x=>`<div class="list-item"><strong>Ad: ${safe(x.ad_id)}</strong><p>${safe(x.reason)}</p><span class="pill">${safe(x.status)}</span> <button class="btn light small" onclick="closeReport('${safe(x.id)}')">Mark Reviewed</button></div>`).join(""):"<p class='hint'>No reports.</p>");
 }
 async function loadAdminAds(existing){
