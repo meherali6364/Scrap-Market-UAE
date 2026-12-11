@@ -348,7 +348,7 @@ const SUPABASE_KEY="sb_publishable_Cd0xdKpEc7ARpLbYyykHog_fNyb_JtR";
 
 const BUCKET="market-media";
 const db=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
-let user=null,isAdmin=false,approvedAds=[],chatRefresh=null;
+let user=null,isAdmin=false,approvedAds=[],approvedScrapAds=[],chatRefresh=null;
 
 function el(id){return document.getElementById(id)}
 function safe(v){return String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
@@ -369,6 +369,12 @@ function mediaHtml(ad){
  if(ad.video_url)return `<video class="ad-media video" controls src="${safe(ad.video_url)}"></video>`;
  if(ad.image_url)return `<img class="ad-media" src="${safe(ad.image_url)}" alt="Advertisement image" loading="lazy">`;
  return `<div class="ad-placeholder"><div class="ad-placeholder-icon">♻️</div><span class="ad-placeholder-label">SCRAP MARKET UAE</span></div>`;
+}
+function scrapPublicCard(ad){
+ const digits=String(ad.phone||"").replace(/\\D/g,"");
+ const contact=digits?'<a class="btn light" href="https://wa.me/'+digits+'?text='+encodeURIComponent("Hello, I am interested in your "+(ad.material||"scrap")+" listing on Scrap Market UAE.")+'" target="_blank" rel="noopener">WhatsApp</a>':'<span class="hint">Contact seller</span>';
+ const image=ad.image_url?'<img class="ad-media" src="'+safe(ad.image_url)+'" alt="Scrap advertisement" loading="lazy">':'<div class="ad-placeholder"><div class="ad-placeholder-icon">♻️</div><span class="ad-placeholder-label">SCRAP MARKET UAE</span></div>';
+ return '<article class="ad-card">'+image+'<div class="ad-content"><h3>'+safe(ad.material||"Scrap")+'</h3><div class="ad-desc">'+safe(ad.details||"")+'</div><div class="ad-location">📍 '+safe(ad.location||"")+'</div><div class="meta">Quantity: '+safe(ad.quantity||"—")+'</div><div class="price">'+(ad.price?safe(ad.price):"Contact for price")+'</div><div class="meta">Seller: '+safe(ad.seller_name||"")+'</div><div class="ad-actions">'+contact+'</div></div></article>';
 }
 function adCard(ad,isAdmin=false){
  const status=String(ad.status||"pending");
@@ -403,18 +409,22 @@ async function verifyPhoneOtp(){
 }
 async function logout(){const {error}=await db.auth.signOut();if(error)return say(error.message);user=null;await refreshAuth();showPage("home")}
 async function loadHomeAds(){
- const {data,error}=await db.from("ads").select("*").eq("status","approved").order("created_at",{ascending:false}).limit(6);
- el("homeAds").innerHTML=error?`<p class="hint">${safe(error.message)}</p>`:(data?.length?data.map(a=>adCard(a)).join(""):"<p class='hint'>No approved ads yet. Be the first to post.</p>");
+ const [ads,scrap]=await Promise.all([db.from("ads").select("*").eq("status","approved").order("created_at",{ascending:false}).limit(6),db.from("scrap_ads").select("*").eq("status","approved").order("created_at",{ascending:false}).limit(6)]);
+ if(ads.error&&scrap.error){el("homeAds").innerHTML=`<p class="hint">${safe(ads.error.message)}</p>`;return}
+ const cards=[...(ads.data||[]).map(a=>adCard(a)),...(scrap.data||[]).map(scrapPublicCard)];
+ el("homeAds").innerHTML=cards.length?cards.join(""):"<p class='hint'>No approved ads yet. Be the first to post.</p>";
 }
 async function loadBrowseAds(){
- const {data,error}=await db.from("ads").select("*").eq("status","approved").order("created_at",{ascending:false});
- if(error){el("browseAds").innerHTML=`<p class="hint">${safe(error.message)}</p>`;return}
- approvedAds=data||[];renderBrowse();
+ const [ads,scrap]=await Promise.all([db.from("ads").select("*").eq("status","approved").order("created_at",{ascending:false}),db.from("scrap_ads").select("*").eq("status","approved").order("created_at",{ascending:false})]);
+ if(ads.error&&scrap.error){el("browseAds").innerHTML=`<p class="hint">${safe(ads.error.message)}</p>`;return}
+ approvedAds=ads.data||[];approvedScrapAds=scrap.data||[];renderBrowse();
 }
 function renderBrowse(){
  const q=(el("searchText").value||"").toLowerCase(),cat=el("categoryFilter").value,loc=el("locationFilter").value;
  const items=approvedAds.filter(a=>(!cat||a.category===cat)&&(!loc||(a.location||"").toLowerCase().includes(loc.toLowerCase()))&&(!q||[a.title,a.description,a.category,a.location].join(" ").toLowerCase().includes(q)));
- el("browseAds").innerHTML=items.length?items.map(a=>adCard(a)).join(""):"<p class='hint'>No matching approved advertisements found.</p>";
+ const scrapItems=approvedScrapAds.filter(a=>(!cat||String(a.material||"").toLowerCase().includes(cat.toLowerCase()))&&(!loc||(a.location||"").toLowerCase().includes(loc.toLowerCase()))&&(!q||[a.material,a.details,a.seller_name,a.location,a.quantity].join(" ").toLowerCase().includes(q)));
+ const cards=[...items.map(a=>adCard(a)),...scrapItems.map(scrapPublicCard)];
+ el("browseAds").innerHTML=cards.length?cards.join(""):"<p class='hint'>No matching approved advertisements found.</p>";
 }
 async function loadMyAds(){
  if(!user){el("myAds").innerHTML="<p class='hint'>Sign in to see your advertisements.</p>";return}
