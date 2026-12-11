@@ -1,5 +1,5 @@
-const CACHE_NAME = "scrap-market-uae-v6";
-const APP_SHELL = ["./", "./index.html", "./manifest.json", "./icon.svg"];
+const CACHE_NAME = "scrap-market-uae-v7";
+const APP_SHELL = ["./", "./index.html", "./manifest.json", "./icon.svg", "./icon-192.svg", "./icon-512.svg", "./pwa-install.js"];
 
 self.addEventListener("install", event => {
   event.waitUntil(
