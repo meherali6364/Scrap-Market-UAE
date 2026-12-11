@@ -176,6 +176,15 @@ footer{background:var(--green);color:#fff;text-align:center;padding:24px 15px;fo
         <div class="stat"><strong id="countReports">0</strong><span>Reports</span></div>
         <div class="stat"><strong id="countScrapAds">0</strong><span>Legacy Scrap Ads</span></div>
       </div>
+      <h3 class="sub-title">Website Analytics</h3>
+      <p class="hint">Anonymous page visits only. No names, phone numbers or message contents are collected.</p>
+      <div class="stats">
+        <div class="stat"><strong id="countVisitors7d">—</strong><span>Unique Visitors · 7 Days</span></div>
+        <div class="stat"><strong id="countViews7d">—</strong><span>Page Views · 7 Days</span></div>
+        <div class="stat"><strong id="countViewsToday">—</strong><span>Page Views · Today</span></div>
+      </div>
+      <button class="btn light small" onclick="refreshAnalytics()">Refresh Analytics</button>
+      <hr>
       <h3 class="sub-title">Advertisement Review</h3>
       <div class="row"><select id="adminStatus" onchange="loadAdminAds()"><option value="pending">Pending Ads</option><option value="approved">Approved Ads</option><option value="rejected">Rejected Ads</option><option value="expired">Expired Ads</option><option value="all">All Ads</option></select><button class="btn light" onclick="refreshAdmin()">Refresh</button></div>
       <div id="adminAds" class="grid"></div>
@@ -1802,6 +1811,18 @@ const SUPABASE_KEY="sb_publishable_Cd0xdKpEc7ARpLbYyykHog_fNyb_JtR";
 
 const BUCKET="market-media";
 const db=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
+
+function trackPageView(page){
+ try{
+  let visitorId=localStorage.getItem("scrapMarketVisitorId");
+  if(!visitorId){
+   visitorId=window.crypto&&crypto.randomUUID?crypto.randomUUID():("xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx").replace(/[xy]/g,c=>{const r=Math.random()*16|0;return(c==="x"?r:(r&3|8)).toString(16)});
+   localStorage.setItem("scrapMarketVisitorId",visitorId);
+  }
+  db.from("site_analytics_events").insert({visitor_id:visitorId,event_type:"page_view",page:String(page||"home").slice(0,80)})
+   .then(({error})=>{if(error)console.warn("Analytics event not recorded:",error.message)});
+ }catch(error){console.warn("Analytics unavailable:",error)}
+}
 let user=null,isAdmin=false,approvedAds=[],approvedScrapAds=[],chatRefresh=null;
 
 function el(id){return document.getElementById(id)}
@@ -1811,6 +1832,7 @@ function say(m){alert(m)}
 function showPage(name){
  document.querySelectorAll(".page").forEach(p=>p.classList.remove("active"));
  el("page-"+name).classList.add("active");
+ trackPageView(name);
  document.querySelectorAll("[data-page]").forEach(b=>b.classList.toggle("active",b.dataset.page===name));
  if(name==="browse")loadBrowseAds();
  if(name==="home")loadHomeAds();
@@ -1989,9 +2011,27 @@ async function reportAd(adId){
  if(error)return say("Report failed: "+error.message);
  say("Thank you. Your report has been sent to the administrator.");
 }
+async function refreshAnalytics(){
+ if(!admin())return;
+ const since=new Date(Date.now()-7*86400000).toISOString();
+ const today=new Date();today.setHours(0,0,0,0);
+ const {data,error}=await db.from("site_analytics_events").select("visitor_id,created_at").gte("created_at",since);
+ if(error){
+  el("countVisitors7d").textContent="—";
+  el("countViews7d").textContent="—";
+  el("countViewsToday").textContent="—";
+  console.warn("Analytics could not be loaded:",error.message);
+  return;
+ }
+ const rows=data||[];
+ el("countVisitors7d").textContent=new Set(rows.map(x=>x.visitor_id)).size;
+ el("countViews7d").textContent=rows.length;
+ el("countViewsToday").textContent=rows.filter(x=>new Date(x.created_at)>=today).length;
+}
 async function refreshAdmin(){
  if(!admin()){el("adminDenied").classList.remove("hidden");el("adminPanel").classList.add("hidden");return}
  el("adminDenied").classList.add("hidden");el("adminPanel").classList.remove("hidden");
+ await refreshAnalytics();
  const [ads,reports,scrapAds]=await Promise.all([
   db.from("ads").select("id,user_id,title,category,description,price,contact_phone,location,image_url,video_url,media_type,status,created_at,expires_at").order("created_at",{ascending:false}),
   db.from("ad_reports").select("*").order("created_at",{ascending:false}),
@@ -2065,6 +2105,7 @@ async function closeReport(id){
  await refreshAdmin();
 }
 db.auth.onAuthStateChange(()=>{setTimeout(refreshAuth,0)});
+trackPageView("home");
 (async()=>{setLanguage(localStorage.getItem("scrapMarketLanguage")||"en");await refreshAuth();await loadHomeAds()})();
 if("serviceWorker" in navigator){window.addEventListener("load",()=>navigator.serviceWorker.register("./service-worker.js").catch(error=>console.warn("Service worker registration failed:",error)));}
 </script>
