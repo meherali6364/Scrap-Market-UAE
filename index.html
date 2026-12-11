@@ -324,7 +324,7 @@ function setLanguage(lang){
  });
  document.querySelectorAll("select option").forEach(opt=>{
   if(!opt.dataset.originalText)opt.dataset.originalText=opt.textContent;
-  opt.textContent=lang==="en"?opt.dataset.originalText:(dict[opt.dataset.originalText]||opt.dataset.originalText);
+  const translatedOption=lang==="en"?opt.dataset.originalText:(dict[opt.dataset.originalText]||opt.dataset.originalText);if(opt.textContent!==translatedOption)opt.textContent=translatedOption;
  });
  localStorage.setItem("scrapMarketLanguage",lang);
  const picker=document.getElementById("languageSelect");if(picker&&picker.value!==lang)picker.value=lang;
