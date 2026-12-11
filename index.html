@@ -1885,10 +1885,18 @@ async function uploadFile(file){
  return {image_url:image?data.publicUrl:null,video_url:video?data.publicUrl:null,media_type:video?"video":"image"};
 }
 el("adCategory").addEventListener("change",()=>{const active=el("adCategory").value==="Other Scrap";el("otherScrapWrap").classList.toggle("hidden",!active);el("otherScrapName").required=active;if(!active)el("otherScrapName").value="";});
+el("adCategory").addEventListener("change",()=>{
+ const active=el("adCategory").value==="Other Scrap";
+ el("otherScrapWrap").classList.toggle("hidden",!active);
+ el("otherScrapName").required=active;
+ if(!active)el("otherScrapName").value="";
+});
 el("adForm").addEventListener("submit",async e=>{
  e.preventDefault();if(!user)return say("Please sign in before posting.");
  const title=el("adTitle").value.trim(),category=el("adCategory").value,description=el("adDescription").value.trim();
- const issue=policyCheck(title,description,category);if(issue)return say(issue);
+ const otherName=category==="Other Scrap"?el("otherScrapName").value.trim():"";
+ const finalDescription=category==="Other Scrap"?"Other Scrap item: "+otherName+"\n\n"+description:description;
+ const issue=policyCheck(title,finalDescription,category);if(issue)return say(issue);
  const button=el("submitAd");button.disabled=true;button.textContent="Submitting...";
  try{
   const media=await uploadFile(el("adMedia").files[0]);
