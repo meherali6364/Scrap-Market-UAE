@@ -142,10 +142,14 @@ footer{background:var(--green);color:#fff;text-align:center;padding:24px 15px;fo
         <div class="stat"><strong id="countUsers">0</strong><span>Advertisers</span></div>
         <div class="stat"><strong id="countMessages">0</strong><span>Messages</span></div>
         <div class="stat"><strong id="countReports">0</strong><span>Reports</span></div>
+        <div class="stat"><strong id="countScrapAds">0</strong><span>Legacy Scrap Ads</span></div>
       </div>
       <h3 class="sub-title">Advertisement Review</h3>
       <div class="row"><select id="adminStatus" onchange="loadAdminAds()"><option value="pending">Pending Ads</option><option value="approved">Approved Ads</option><option value="rejected">Rejected Ads</option><option value="all">All Ads</option></select><button class="btn light" onclick="refreshAdmin()">Refresh</button></div>
       <div id="adminAds" class="grid"></div>
+      <hr><h3 class="sub-title">Legacy Scrap Ads Review</h3>
+      <div class="row"><select id="scrapAdminStatus" onchange="loadAdminScrapAds()"><option value="pending">Pending Scrap Ads</option><option value="approved">Approved Scrap Ads</option><option value="rejected">Rejected Scrap Ads</option><option value="all">All Scrap Ads</option></select><button class="btn light" onclick="loadAdminScrapAds()">Refresh Scrap Ads</button></div>
+      <div id="adminScrapAds" class="grid"></div>
       <hr><h3 class="sub-title">User Reports</h3><div id="adminReports"></div>
       <hr><h3 class="sub-title">Marketplace Messages</h3><div id="adminMessageLog"></div>
     </div>
@@ -493,16 +497,17 @@ async function reportAd(adId){
 async function refreshAdmin(){
  if(!admin()){el("adminDenied").classList.remove("hidden");el("adminPanel").classList.add("hidden");return}
  el("adminDenied").classList.add("hidden");el("adminPanel").classList.remove("hidden");
- const [ads,msgs,reports]=await Promise.all([
+ const [ads,msgs,reports,scrapAds]=await Promise.all([
   db.from("ads").select("*").order("created_at",{ascending:false}),
   db.from("messages").select("*").order("created_at",{ascending:false}).limit(100),
-  db.from("ad_reports").select("*").order("created_at",{ascending:false})
+  db.from("ad_reports").select("*").order("created_at",{ascending:false}),
+  db.from("scrap_ads").select("*").order("created_at",{ascending:false})
  ]);
  if(ads.error){el("adminAds").innerHTML=`<p class="hint">${safe(ads.error.message)}</p>`;return}
- const a=ads.data||[],m=msgs.data||[],r=reports.data||[];
- el("countAll").textContent=a.length;el("countPending").textContent=a.filter(x=>x.status==="pending").length;
- el("countUsers").textContent=new Set(a.map(x=>x.user_id)).size;el("countMessages").textContent=m.length;el("countReports").textContent=r.length;
- await loadAdminAds(a);
+ const a=ads.data||[],m=msgs.data||[],r=reports.data||[],sa=scrapAds.data||[];
+ el("countAll").textContent=a.length+sa.length;el("countPending").textContent=a.filter(x=>x.status==="pending").length+sa.filter(x=>x.status==="pending").length;
+ el("countUsers").textContent=new Set(a.map(x=>x.user_id)).size;el("countMessages").textContent=m.length;el("countReports").textContent=r.length;el("countScrapAds").textContent=sa.length;
+ await loadAdminAds(a);await loadAdminScrapAds(sa);
  el("adminMessageLog").innerHTML=msgs.error?`<p class="hint">${safe(msgs.error.message)}</p>`:(m.length?m.map(x=>`<div class="list-item"><strong>${safe(x.sender_id)}</strong> → ${safe(x.receiver_id)}<p>${safe(x.body)}</p><span class="meta">Ad: ${safe(x.ad_id)} · ${safe(x.created_at)}</span></div>`).join(""):"<p class='hint'>No messages.</p>");
  el("adminReports").innerHTML=reports.error?`<p class="hint">${safe(reports.error.message)}</p>`:(r.length?r.map(x=>`<div class="list-item"><strong>Ad: ${safe(x.ad_id)}</strong><p>${safe(x.reason)}</p><span class="pill">${safe(x.status)}</span> <button class="btn light small" onclick="closeReport('${safe(x.id)}')">Mark Reviewed</button></div>`).join(""):"<p class='hint'>No reports.</p>");
 }
@@ -512,6 +517,33 @@ async function loadAdminAds(existing){
  if(!data){const {data:d,error}=await db.from("ads").select("*").order("created_at",{ascending:false});if(error){el("adminAds").innerHTML=`<p class="hint">${safe(error.message)}</p>`;return}data=d||[]}
  const filter=el("adminStatus").value,items=filter==="all"?data:data.filter(x=>x.status===filter);
  el("adminAds").innerHTML=items.length?items.map(a=>adCard(a,true)).join(""):"<p class='hint'>No ads in this section.</p>";
+}
+function scrapAdCard(ad){
+ const image=ad.image_url?'<img class="ad-media" src="'+safe(ad.image_url)+'" alt="Scrap advertisement" loading="lazy">':'<div class="ad-placeholder"><div class="ad-placeholder-icon">♻️</div><span class="ad-placeholder-label">SCRAP MARKET UAE</span></div>';
+ return '<article class="ad-card">'+image+'<div class="ad-content"><h3>'+safe(ad.material||"Scrap Ad")+'</h3><div class="ad-desc">'+safe(ad.details||"")+'</div><div class="meta"><strong>Seller:</strong> '+safe(ad.seller_name||"")+'</div><div class="ad-category-line"><span class="ad-category">'+safe(ad.material||"Scrap")+'</span><span class="ad-location">📍 '+safe(ad.location||"")+'</span></div><div class="meta"><strong>Quantity:</strong> '+safe(ad.quantity||"—")+' · <strong>Price:</strong> '+safe(ad.price||"Contact")+'</div><div class="meta">☎ '+safe(ad.phone||"")+'</div><span class="pill '+safe(ad.status||"pending")+'">'+safe(String(ad.status||"pending").toUpperCase())+'</span><div class="ad-actions"><button class="btn small gold" onclick="setScrapAdStatus('+Number(ad.id)+',\'approved\')">Approve</button><button class="btn small light" onclick="setScrapAdStatus('+Number(ad.id)+',\'rejected\')">Reject</button><button class="btn small red" onclick="removeScrapAd('+Number(ad.id)+')">Delete</button></div></div></article>';
+}
+async function loadAdminScrapAds(existing){
+ if(!admin())return;
+ let data=existing;
+ if(!data){const {data:d,error}=await db.from("scrap_ads").select("*").order("created_at",{ascending:false});if(error){el("adminScrapAds").innerHTML='<p class="hint">'+safe(error.message)+'</p>';return}data=d||[]}
+ const filter=el("scrapAdminStatus").value,items=filter==="all"?data:data.filter(x=>x.status===filter);
+ el("adminScrapAds").innerHTML=items.length?items.map(scrapAdCard).join(""):"<p class='hint'>No scrap ads in this section.</p>";
+}
+async function setScrapAdStatus(id,status){
+ if(!admin())return say("Admin only.");
+ if(!["approved","rejected"].includes(status))return say("Invalid advertisement status.");
+ if(!confirm("Are you sure you want to "+(status==="approved"?"approve":"reject")+" this scrap advertisement?"))return;
+ const {data,error}=await db.from("scrap_ads").update({status}).eq("id",id).select("id").maybeSingle();
+ if(error)return say("Could not update scrap advertisement: "+error.message);
+ if(!data)return say("No scrap advertisement was updated. Check the Supabase policy.");
+ say(status==="approved"?"Scrap advertisement approved.":"Scrap advertisement rejected.");
+ await refreshAdmin();await loadHomeAds();await loadBrowseAds();
+}
+async function removeScrapAd(id){
+ if(!admin()||!confirm("Permanently delete this scrap advertisement?"))return;
+ const {error}=await db.from("scrap_ads").delete().eq("id",id);
+ if(error)return say("Delete failed: "+error.message);
+ say("Scrap advertisement deleted.");await refreshAdmin();
 }
 async function setAdStatus(id,status){
  if(!admin())return say("Admin only.");
