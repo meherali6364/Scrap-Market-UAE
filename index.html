@@ -155,7 +155,7 @@ footer{background:var(--green);color:#fff;text-align:center;padding:24px 15px;fo
         <div class="stat"><strong id="countScrapAds">0</strong><span>Legacy Scrap Ads</span></div>
       </div>
       <h3 class="sub-title">Advertisement Review</h3>
-      <div class="row"><select id="adminStatus" onchange="loadAdminAds()"><option value="pending">Pending Ads</option><option value="approved">Approved Ads</option><option value="rejected">Rejected Ads</option><option value="all">All Ads</option></select><button class="btn light" onclick="refreshAdmin()">Refresh</button></div>
+      <div class="row"><select id="adminStatus" onchange="loadAdminAds()"><option value="pending">Pending Ads</option><option value="approved">Approved Ads</option><option value="rejected">Rejected Ads</option><option value="expired">Expired Ads</option><option value="all">All Ads</option></select><button class="btn light" onclick="refreshAdmin()">Refresh</button></div>
       <div id="adminAds" class="grid"></div>
       <hr><h3 class="sub-title">Legacy Scrap Ads Review</h3>
       <div class="row"><select id="scrapAdminStatus" onchange="loadAdminScrapAds()"><option value="pending">Pending Scrap Ads</option><option value="approved">Approved Scrap Ads</option><option value="rejected">Rejected Scrap Ads</option><option value="all">All Scrap Ads</option></select><button class="btn light" onclick="loadAdminScrapAds()">Refresh Scrap Ads</button></div>
@@ -1979,7 +1979,7 @@ async function loadAdminAds(existing){
  if(!admin())return;
  let data=existing;
  if(!data){const {data:d,error}=await db.from("ads").select("id,user_id,title,category,description,price,contact_phone,location,image_url,video_url,media_type,status,created_at,expires_at").order("created_at",{ascending:false});if(error){el("adminAds").innerHTML=`<p class="hint">${safe(error.message)}</p>`;return}data=d||[]}
- const filter=el("adminStatus").value,items=filter==="all"?data:data.filter(x=>x.status===filter);
+ const filter=el("adminStatus").value,items=filter==="all"?data:filter==="expired"?data.filter(x=>x.status==="approved"&&x.expires_at&&new Date(x.expires_at)<=new Date()):data.filter(x=>x.status===filter);
  el("adminAds").innerHTML=items.length?items.map(a=>adCard(a,true)).join(""):"<p class='hint'>No ads in this section.</p>";
 }
 function scrapAdCard(ad){
