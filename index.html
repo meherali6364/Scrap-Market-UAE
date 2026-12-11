@@ -371,7 +371,7 @@ function mediaHtml(ad){
  return `<div class="ad-placeholder"><div class="ad-placeholder-icon">♻️</div><span class="ad-placeholder-label">SCRAP MARKET UAE</span></div>`;
 }
 function scrapPublicCard(ad){
- const digits=String(ad.phone||"").replace(/\\D/g,"");
+ const digits=String(ad.phone||"").replace(/\D/g,"");
  const contact=digits?'<a class="btn light" href="https://wa.me/'+digits+'?text='+encodeURIComponent("Hello, I am interested in your "+(ad.material||"scrap")+" listing on Scrap Market UAE.")+'" target="_blank" rel="noopener">WhatsApp</a>':'<span class="hint">Contact seller</span>';
  const image=ad.image_url?'<img class="ad-media" src="'+safe(ad.image_url)+'" alt="Scrap advertisement" loading="lazy">':'<div class="ad-placeholder"><div class="ad-placeholder-icon">♻️</div><span class="ad-placeholder-label">SCRAP MARKET UAE</span></div>';
  return '<article class="ad-card">'+image+'<div class="ad-content"><h3>'+safe(ad.material||"Scrap")+'</h3><div class="ad-desc">'+safe(ad.details||"")+'</div><div class="ad-location">📍 '+safe(ad.location||"")+'</div><div class="meta">Quantity: '+safe(ad.quantity||"—")+'</div><div class="price">'+(ad.price?safe(ad.price):"Contact for price")+'</div><div class="meta">Seller: '+safe(ad.seller_name||"")+'</div><div class="ad-actions">'+contact+'</div></div></article>';
