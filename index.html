@@ -341,14 +341,14 @@ new MutationObserver(records=>{if(records.some(r=>r.addedNodes.length))setLangua
 
 const SUPABASE_URL="https://bmukrleytmnqzqyhlrjz.supabase.co";
 const SUPABASE_KEY="sb_publishable_Cd0xdKpEc7ARpLbYyykHog_fNyb_JtR";
-const ADMIN_EMAIL="babaldhahidscrap@gmail.com";
+
 const BUCKET="market-media";
 const db=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
-let user=null,approvedAds=[],chatRefresh=null;
+let user=null,isAdmin=false,approvedAds=[],chatRefresh=null;
 
 function el(id){return document.getElementById(id)}
 function safe(v){return String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
-function admin(){return !!user&&(user.email||"").toLowerCase()===ADMIN_EMAIL}
+function admin(){return !!user&&isAdmin}
 function say(m){alert(m)}
 function showPage(name){
  document.querySelectorAll(".page").forEach(p=>p.classList.remove("active"));
@@ -374,6 +374,8 @@ function adCard(ad,isAdmin=false){
 }
 async function refreshAuth(){
  const {data}=await db.auth.getSession();user=data.session?.user||null;
+ isAdmin=false;
+ if(user){const {data:adminCheck,error:adminError}=await db.rpc("is_admin");isAdmin=!adminError&&adminCheck===true;}
  const logged=!!user;
  el("loginBox").classList.toggle("hidden",logged);
  el("logoutBtn").classList.toggle("hidden",!logged);
