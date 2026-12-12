@@ -75,16 +75,27 @@ el("deleteBtn").addEventListener("click",async()=>{
  if(!confirm("Permanently delete your Scrap Market UAE account and associated data? This cannot be undone."))return;
  el("deleteBtn").disabled=true;
  try{
-  let offset=0,paths=[];
-  while(true){
-   const {data:files,error:listError}=await db.storage.from(BUCKET).list(currentUser.id,{limit:1000,offset});
-   if(listError)throw listError;
-   paths.push(...(files||[]).filter(file=>file.name&&!file.name.startsWith(".")).map(file=>currentUser.id+"/"+file.name));
-   if(!files||files.length<1000)break;
-   offset+=1000;
+  const storage=db.storage.from(BUCKET);
+  const paths=[];
+  const folders=[currentUser.id];
+  while(folders.length){
+   const folder=folders.pop();
+   let offset=0;
+   while(true){
+    const {data:items,error:listError}=await storage.list(folder,{limit:1000,offset});
+    if(listError)throw listError;
+    for(const item of items||[]){
+     if(!item.name||item.name.startsWith("."))continue;
+     const itemPath=folder+"/"+item.name;
+     if(item.id==null&&!item.metadata)folders.push(itemPath);
+     else paths.push(itemPath);
+    }
+    if(!items||items.length<1000)break;
+    offset+=1000;
+   }
   }
   for(let i=0;i<paths.length;i+=100){
-   const {error:removeError}=await db.storage.from(BUCKET).remove(paths.slice(i,i+100));
+   const {error:removeError}=await storage.remove(paths.slice(i,i+100));
    if(removeError)throw removeError;
   }
   const {error}=await db.rpc("delete_my_account");
