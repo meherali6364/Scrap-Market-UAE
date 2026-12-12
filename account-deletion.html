@@ -60,7 +60,7 @@ el("googleBtn").addEventListener("click",async()=>{
 el("sendOtp").addEventListener("click",async()=>{
  const phone=el("phone").value.trim();
  if(!phone.startsWith("+"))return say("Enter your phone number with country code.");
- const {error}=await db.auth.signInWithOtp({phone});
+ const {error}=await db.auth.signInWithOtp({phone,options:{shouldCreateUser:false}});
  if(error)return say(error.message);
  el("otpArea").classList.remove("hidden");say("SMS code sent.");
 });
@@ -75,11 +75,16 @@ el("deleteBtn").addEventListener("click",async()=>{
  if(!confirm("Permanently delete your Scrap Market UAE account and associated data? This cannot be undone."))return;
  el("deleteBtn").disabled=true;
  try{
-  const {data:files,error:listError}=await db.storage.from(BUCKET).list(currentUser.id,{limit:1000});
-  if(listError)throw listError;
-  const paths=(files||[]).filter(file=>file.name&&!file.name.startsWith(".")).map(file=>currentUser.id+"/"+file.name);
-  if(paths.length){
-   const {error:removeError}=await db.storage.from(BUCKET).remove(paths);
+  let offset=0,paths=[];
+  while(true){
+   const {data:files,error:listError}=await db.storage.from(BUCKET).list(currentUser.id,{limit:1000,offset});
+   if(listError)throw listError;
+   paths.push(...(files||[]).filter(file=>file.name&&!file.name.startsWith(".")).map(file=>currentUser.id+"/"+file.name));
+   if(!files||files.length<1000)break;
+   offset+=1000;
+  }
+  for(let i=0;i<paths.length;i+=100){
+   const {error:removeError}=await db.storage.from(BUCKET).remove(paths.slice(i,i+100));
    if(removeError)throw removeError;
   }
   const {error}=await db.rpc("delete_my_account");
