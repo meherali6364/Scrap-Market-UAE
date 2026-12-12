@@ -1,4 +1,4 @@
-const CACHE_NAME = "scrap-market-uae-v20";
+const CACHE_NAME = "scrap-market-uae-v21";
 const APP_SHELL = [
   "./",
   "./index.html",
