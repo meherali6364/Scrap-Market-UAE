@@ -2264,7 +2264,7 @@ async function refreshAdmin(){
  el("countUsers").textContent=new Set(a.map(x=>x.user_id)).size;el("countMessages").textContent="—";el("countReports").textContent=r.length;el("countScrapAds").textContent=sa.length;
  await loadAdminAds(a);await loadAdminScrapAds(sa);
  el("adminMessageLog").innerHTML="<p class='hint'>Private conversations are visible only to their participants. Administrators cannot read message contents.</p>";
- el("adminReports").innerHTML=reports.error?`<p class="hint">${safe(reports.error.message)}</p>`:(r.length?r.map(x=>`<div class="list-item"><strong>Ad: ${safe(x.ad_id)}</strong><p>${safe(x.reason)}</p><span class="pill">${safe(x.status)}</span> <button class="btn light small" onclick="closeReport('${safe(x.id)}')">Mark Reviewed</button></div>`).join(""):"<p class='hint'>No reports.</p>");
+ el("adminReports").innerHTML=reports.error?`<p class="hint">${safe(reports.error.message)}</p>`:(r.length?r.map(x=>`<div class="list-item"><strong>${x.target_user_id?"User: "+safe(x.target_user_id):"Ad: "+safe(x.ad_id)}</strong><p>${safe(x.reason)}</p><span class="pill">${safe(x.status)}</span> <button class="btn light small" onclick="closeReport('${safe(x.id)}')">Mark Reviewed</button></div>`).join(""):"<p class='hint'>No reports.</p>");
 }
 async function loadAdminAds(existing){
  if(!admin())return;
