@@ -2281,7 +2281,7 @@ async function verifyPhoneOtp(){
 async function logout(){const {error}=await db.auth.signOut();if(error)return say(error.message);user=null;await refreshAuth();showPage("home")}
 async function deleteMyAccount(){
  if(!user)return say("Please sign in first.");
- if(!confirm("Permanently delete your Scrap Market UAE account, advertisements, messages, reports and uploaded media? This cannot be undone."))return;
+ if(!confirm(uiText("Permanently delete your Scrap Market UAE account, advertisements, messages, reports and uploaded media? This cannot be undone.")))return;
  const accountId=user.id;
  try{
   const {data:files,error:listError}=await db.storage.from(BUCKET).list(accountId,{limit:1000});
@@ -2382,7 +2382,7 @@ el("adForm").addEventListener("submit",async e=>{
 });
 async function renewAd(adId){
  if(!user)return say("Please sign in first.");
- if(!confirm("Renew this approved advertisement for another 15 days?"))return;
+ if(!confirm(uiText("Renew this approved advertisement for another 15 days?")))return;
  const {data,error}=await db.rpc("renew_own_ad",{p_ad_id:adId});
  if(error)return say("Could not renew ad: "+error.message);
  say("Advertisement renewed for 15 days.");
@@ -2434,12 +2434,12 @@ async function toggleBlockUser(){
  const blockedResult=results[0],ownResult=results[1];
  if(blockedResult.error||ownResult.error)return say("Block status could not be checked.");
  if(ownResult.data){
-  if(!confirm("Unblock this user and allow messages again?"))return;
+  if(!confirm(uiText("Unblock this user and allow messages again?")))return;
   const {error}=await db.from("user_blocks").delete().eq("blocker_id",user.id).eq("blocked_id",other);
   if(error)return say("Could not unblock user: "+error.message);
  }else{
   if(blockedResult.data===true)return say("This user has blocked you. You cannot message them.");
-  if(!confirm("Block this user? You will no longer be able to exchange marketplace messages."))return;
+  if(!confirm(uiText("Block this user? You will no longer be able to exchange marketplace messages.")))return;
   const {error}=await db.from("user_blocks").insert({blocker_id:user.id,blocked_id:other});
   if(error)return say("Could not block user: "+error.message);
  }
@@ -2448,7 +2448,7 @@ async function toggleBlockUser(){
 async function reportUser(){
  if(!user)return say("Please sign in before reporting a user.");
  const target_user_id=el("chatReceiver").value;if(!target_user_id)return;
- const reason=prompt("Why are you reporting this user? (e.g. harassment, fraud, abusive messages)");
+ const reason=prompt(uiText("Why are you reporting this user? (e.g. harassment, fraud, abusive messages)"));
  if(!reason||!reason.trim())return;
  const {error}=await db.from("ad_reports").insert({reporter_id:user.id,target_user_id,reason:reason.trim()});
  if(error)return say("User report failed: "+error.message);
@@ -2473,7 +2473,7 @@ async function sendChatMessage(){
 }
 async function reportAd(adId){
  if(!user)return say("Please sign in before reporting.");
- const reason=prompt("Why are you reporting this ad? (e.g. unrelated item, normal car sale, suspected fraud)");
+ const reason=prompt(uiText("Why are you reporting this ad? (e.g. unrelated item, normal car sale, suspected fraud)"));
  if(!reason||!reason.trim())return;
  const {error}=await db.from("ad_reports").insert({ad_id:String(adId),reporter_id:user.id,reason:reason.trim()});
  if(error)return say("Report failed: "+error.message);
@@ -2537,7 +2537,7 @@ async function loadAdminScrapAds(existing){
 async function setScrapAdStatus(id,status){
  if(!admin())return say("Admin only.");
  if(!["approved","rejected"].includes(status))return say("Invalid advertisement status.");
- if(!confirm("Are you sure you want to "+(status==="approved"?"approve":"reject")+" this scrap advertisement?"))return;
+ if(!confirm(uiText(status==="approved"?"Are you sure you want to approve this scrap advertisement?":"Are you sure you want to reject this scrap advertisement?")))return;
  const {data,error}=await db.from("scrap_ads").update({status}).eq("id",id).select("id").maybeSingle();
  if(error)return say("Could not update scrap advertisement: "+error.message);
  if(!data)return say("No scrap advertisement was updated. Check the Supabase policy.");
@@ -2545,7 +2545,7 @@ async function setScrapAdStatus(id,status){
  await refreshAdmin();await loadHomeAds();await loadBrowseAds();
 }
 async function removeScrapAd(id){
- if(!admin()||!confirm("Permanently delete this scrap advertisement?"))return;
+ if(!admin()||!confirm(uiText("Permanently delete this scrap advertisement?")))return;
  const {error}=await db.from("scrap_ads").delete().eq("id",id);
  if(error)return say("Delete failed: "+error.message);
  say("Scrap advertisement deleted.");await refreshAdmin();
@@ -2554,7 +2554,7 @@ async function setAdStatus(id,status){
  if(!admin())return say("Admin only.");
  if(!["approved","rejected"].includes(status))return say("Invalid advertisement status.");
  const action=status==="approved"?"approve":"reject";
- if(!confirm("Are you sure you want to "+action+" this advertisement?"))return;
+ if(!confirm(uiText("Are you sure you want to "+action+" this advertisement?")))return;
  const buttons=el("adminAds").querySelectorAll("button");
  buttons.forEach(b=>b.disabled=true);
  const {data,error}=await db.from("ads").update({status}).eq("id",id).select("id").maybeSingle();
@@ -2566,7 +2566,7 @@ async function setAdStatus(id,status){
  await loadBrowseAds();
 }
 async function removeAd(id){
- if(!admin()||!confirm("Permanently delete this advertisement?"))return;
+ if(!admin()||!confirm(uiText("Permanently delete this advertisement?")))return;
  const {error}=await db.from("ads").delete().eq("id",id);if(error)return say("Delete failed: "+error.message);
  say("Advertisement deleted.");await refreshAdmin();
 }
