@@ -1930,7 +1930,8 @@ function adCard(ad,isAdmin=false){
  const renewButton=!isAdmin&&user&&ad.user_id===user.id&&ad.status==="approved"&&expired?"<div class='ad-actions'><button class='btn small gold' onclick=\"renewAd('"+safe(ad.id)+"')\">Renew for 15 days</button></div>":"";
  const phone=String(ad.contact_phone||"").replace(/[^0-9]/g,"");
  const isOwner=!!(user&&ad.user_id===user.id);
- const whatsappMessage='Hello, I am interested in your advertisement "'+String(ad.title||"").replace(/[\r\n]/g," ").trim()+'". Please share more details.';
+ const adTitleForMessage=String(ad.title||"").replace(/[\r\n]/g," ").trim();
+ const whatsappMessage='Hello, I am interested in your advertisement "'+adTitleForMessage+'". Please share more details.\n\nالسلام علیکم، مجھے آپ کے اشتہار "'+adTitleForMessage+'" میں دلچسپی ہے۔ براہِ کرم مزید تفصیلات بتائیں۔';
  const whatsappButton=phone?'<a class="btn small light" href="https://wa.me/'+phone+'?text='+encodeURIComponent(whatsappMessage)+'" target="_blank" rel="noopener noreferrer">WhatsApp Seller</a>':'';
  const messageButton=user&&!isOwner?'<button class="btn small light" onclick="openChat(\''+safe(ad.id)+'\',\''+safe(ad.user_id)+'\',\''+safe(ad.title)+'\')">Message Seller</button><button class="btn small light" onclick="reportAd(\''+safe(ad.id)+'\')">Report</button>':'';
  const userButtons=!isAdmin&&!isOwner&&(whatsappButton||messageButton)?'<div class="ad-actions">'+whatsappButton+messageButton+'</div>':'';
@@ -2018,7 +2019,6 @@ async function uploadFile(file){
  const {data}=db.storage.from(BUCKET).getPublicUrl(path);
  return {image_url:image?data.publicUrl:null,video_url:video?data.publicUrl:null,media_type:video?"video":"image"};
 }
-el("adCategory").addEventListener("change",()=>{const active=el("adCategory").value==="Other Scrap";el("otherScrapWrap").classList.toggle("hidden",!active);el("otherScrapName").required=active;if(!active)el("otherScrapName").value="";});
 el("adCategory").addEventListener("change",()=>{
  const active=el("adCategory").value==="Other Scrap";
  el("otherScrapWrap").classList.toggle("hidden",!active);
