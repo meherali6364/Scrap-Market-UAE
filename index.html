@@ -185,6 +185,7 @@ footer{background:var(--green);color:#fff;text-align:center;padding:24px 15px;fo
       <p class="hint">Phone login works only if SMS phone authentication is enabled in the Supabase project.</p>
     </div>
     <button id="logoutBtn" class="btn red hidden" onclick="logout()">Sign Out</button>
+    <button id="deleteAccountBtn" class="btn red hidden" onclick="deleteMyAccount()">Delete Account & Data</button>
   </div>
   <div class="panel"><h2 class="section-title">My Advertisements</h2><div id="sellerExpiryNotice"></div><div id="myAds"><p class="hint">Sign in to see your ads.</p></div></div>
 </section>
@@ -242,7 +243,7 @@ footer{background:var(--green);color:#fff;text-align:center;padding:24px 15px;fo
   <button data-page="account" onclick="showPage('account')"><span>♙</span><span>Account</span></button>
   <button id="bottomAdmin" class="hidden" data-page="admin" onclick="showPage('admin')"><span>⚙</span><span>Admin</span></button>
 </nav>
-<footer><strong>Scrap Market UAE</strong><p>Across UAE</p><p>© 2026 Scrap Market UAE</p></footer>
+<footer><strong>Scrap Market UAE</strong><p>Across UAE</p><p><a href="./privacy-policy.html">Privacy Policy</a> · <a href="./terms.html">Terms & Safety</a> · <a href="./account-deletion.html">Account Deletion</a></p><p>© 2026 Scrap Market UAE</p></footer>
 
 <script>
 
@@ -2130,6 +2131,7 @@ async function refreshAuth(){
  const logged=!!user;
  el("loginBox").classList.toggle("hidden",logged);
  el("logoutBtn").classList.toggle("hidden",!logged);
+ el("deleteAccountBtn").classList.toggle("hidden",!logged);
  el("postSignInNotice").classList.toggle("hidden",logged);
  el("accountInfo").innerHTML=logged?`Signed in as <strong>${safe(user.email||user.phone||"Marketplace user")}</strong>${admin()?' <span class="pill approved">ADMIN</span>':''}`:"You are not signed in.";
  ["desktopAdmin","bottomAdmin"].forEach(id=>el(id).classList.toggle("hidden",!admin()));
@@ -2150,6 +2152,29 @@ async function verifyPhoneOtp(){
  say("Login successful.");await refreshAuth();
 }
 async function logout(){const {error}=await db.auth.signOut();if(error)return say(error.message);user=null;await refreshAuth();showPage("home")}
+async function deleteMyAccount(){
+ if(!user)return say("Please sign in first.");
+ if(!confirm("Permanently delete your Scrap Market UAE account, advertisements, messages, reports and uploaded media? This cannot be undone."))return;
+ const accountId=user.id;
+ try{
+  const {data:files,error:listError}=await db.storage.from(BUCKET).list(accountId,{limit:1000});
+  if(listError)throw listError;
+  const paths=(files||[]).filter(file=>file.name&&!file.name.startsWith(".")).map(file=>accountId+"/"+file.name);
+  if(paths.length){
+   const {error:removeError}=await db.storage.from(BUCKET).remove(paths);
+   if(removeError)throw removeError;
+  }
+  const {error:deleteError}=await db.rpc("delete_my_account");
+  if(deleteError)throw deleteError;
+  await db.auth.signOut().catch(()=>{});
+  user=null;isAdmin=false;
+  say("Your account and associated marketplace data have been deleted.");
+  window.location.href="./";
+ }catch(error){
+  say("Account deletion could not be completed: "+(error.message||error));
+ }
+}
+
 async function loadHomeAds(){
  const [ads,scrap]=await Promise.all([db.from("ads").select("id,user_id,title,category,description,price,contact_phone,location,image_url,video_url,media_type,status,created_at,expires_at").eq("status","approved").gt("expires_at",new Date().toISOString()).order("created_at",{ascending:false}).limit(6),db.from("scrap_ads").select("id,seller_name,material,location,quantity,price,phone,details,image_url,status,created_at").eq("status","approved").order("created_at",{ascending:false}).limit(6)]);
  if(ads.error&&scrap.error){el("homeAds").innerHTML=`<p class="hint">${safe(ads.error.message)}</p>`;return}
