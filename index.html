@@ -1855,8 +1855,10 @@ function translateUiText(value,dict){
  for(const key of keys){
   if(!result.includes(key))continue;
   const escaped=key.replace(/[.*+?^${}()|[\]\\]/g,"\\$&");
-  const pattern=new RegExp("(^|[^A-Za-z0-9])"+escaped+"(?=$|[^A-Za-z0-9])","g");
-  result=result.replace(pattern,(match,prefix)=>prefix+dict[key]);
+  const leftBoundary=/^[A-Za-z0-9]/.test(key)?"(^|[^A-Za-z0-9])":"";
+  const rightBoundary=/[A-Za-z0-9]$/.test(key)?"(?=$|[^A-Za-z0-9])":"";
+  const pattern=new RegExp(leftBoundary+escaped+rightBoundary,"g");
+  result=result.replace(pattern,(match,prefix)=> (leftBoundary?prefix:"")+dict[key]);
  }
  return result;
 }
