@@ -1997,17 +1997,23 @@ function setLanguage(lang){
    if(opt.firstChild.nodeValue!==translatedOption)opt.firstChild.nodeValue=translatedOption;
   }else if(opt.textContent!==translatedOption){opt.textContent=translatedOption;}
  });
+ document.querySelectorAll("input[type=button],input[type=submit]").forEach(field=>{
+  if(!field.dataset.originalValue)field.dataset.originalValue=field.value;
+  const original=field.dataset.originalValue;
+  const nextValue=selectedLanguage==="en"?original:translateUiText(original,dict);
+  if(field.value!==nextValue)field.value=nextValue;
+ });
  document.querySelectorAll("[aria-label], [title]").forEach(field=>{
   if(field.hasAttribute("aria-label")){
    if(!field.dataset.originalAriaLabel)field.dataset.originalAriaLabel=field.getAttribute("aria-label");
    const original=field.dataset.originalAriaLabel;
-   const nextValue=selectedLanguage==="en"?original:(dict[original]||original);
+   const nextValue=selectedLanguage==="en"?original:translateUiText(original,dict);
    if(field.getAttribute("aria-label")!==nextValue)field.setAttribute("aria-label",nextValue);
   }
   if(field.hasAttribute("title")){
    if(!field.dataset.originalTitle)field.dataset.originalTitle=field.getAttribute("title");
    const original=field.dataset.originalTitle;
-   const nextValue=selectedLanguage==="en"?original:(dict[original]||original);
+   const nextValue=selectedLanguage==="en"?original:translateUiText(original,dict);
    if(field.getAttribute("title")!==nextValue)field.setAttribute("title",nextValue);
   }
  });
