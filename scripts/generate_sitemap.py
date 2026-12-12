@@ -25,6 +25,10 @@ for page in ROOT.rglob("index.html"):
         changefreq = "monthly"
     pages.append((loc, priority, changefreq))
 
+for filename in ("privacy-policy.html", "terms.html", "account-deletion.html"):
+    if (ROOT / filename).is_file():
+        pages.append((BASE_URL + filename, "0.4", "yearly"))
+
 for loc, priority, changefreq in sorted(pages, key=lambda item: (item[0] != BASE_URL, item[0])):
     url = ET.SubElement(urlset, "url")
     ET.SubElement(url, "loc").text = loc
