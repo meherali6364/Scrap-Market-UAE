@@ -1,5 +1,18 @@
-const CACHE_NAME = "scrap-market-uae-v16";
-const APP_SHELL = ["./", "./index.html", "./manifest.json", "./icon.svg", "./icon-192.svg", "./icon-512.svg", "./pwa-install.js"];
+const CACHE_NAME = "scrap-market-uae-v17";
+const APP_SHELL = [
+  "./",
+  "./index.html",
+  "./manifest.json",
+  "./icon.svg",
+  "./icon-192.svg",
+  "./icon-512.svg",
+  "./pwa-install.js",
+  "./copper-scrap-uae/",
+  "./aluminium-scrap-uae/",
+  "./iron-steel-scrap-uae/",
+  "./battery-ac-scrap-uae/",
+  "./used-machinery-scrap-uae/"
+];
 
 self.addEventListener("install", event => {
   event.waitUntil(
@@ -12,7 +25,10 @@ self.addEventListener("install", event => {
 self.addEventListener("activate", event => {
   event.waitUntil(
     caches.keys()
-      .then(keys => Promise.all(keys.filter(key => key !== CACHE_NAME).map(key => caches.delete(key))))
+      .then(keys => Promise.all(
+        keys.filter(key => key.startsWith("scrap-market-uae-") && key !== CACHE_NAME)
+          .map(key => caches.delete(key))
+      ))
       .then(() => self.clients.claim())
   );
 });
@@ -26,25 +42,41 @@ self.addEventListener("fetch", event => {
   if (/\/rest\/v1\/|\/auth\/v1\/|\/storage\/v1\//.test(url.pathname)) return;
 
   if (request.mode === "navigate") {
-    event.respondWith(
-      fetch(request)
-        .then(response => {
-          const copy = response.clone();
-          caches.open(CACHE_NAME).then(cache => cache.put("./index.html", copy));
-          return response;
-        })
-        .catch(() => caches.match("./index.html"))
-    );
+    event.respondWith((async () => {
+      try {
+        const response = await fetch(request);
+        if (response && response.ok) {
+          const cache = await caches.open(CACHE_NAME);
+          await cache.put(request, response.clone());
+        }
+        return response;
+      } catch (error) {
+        const cachedPage = await caches.match(request);
+        if (cachedPage) return cachedPage;
+        const fallback = await caches.match("./index.html");
+        if (fallback) return fallback;
+        return new Response("You are offline. Please reconnect to the internet and try again.", {
+          status: 503,
+          headers: { "Content-Type": "text/plain; charset=utf-8" }
+        });
+      }
+    })());
     return;
   }
 
-  event.respondWith(
-    caches.match(request).then(cached => cached || fetch(request).then(response => {
-      if (response.ok) {
-        const copy = response.clone();
-        caches.open(CACHE_NAME).then(cache => cache.put(request, copy));
+  event.respondWith((async () => {
+    const cached = await caches.match(request);
+    if (cached) return cached;
+
+    try {
+      const response = await fetch(request);
+      if (response && response.ok) {
+        const cache = await caches.open(CACHE_NAME);
+        await cache.put(request, response.clone());
       }
       return response;
-    }))
-  );
+    } catch (error) {
+      return new Response("", { status: 503, statusText: "Offline" });
+    }
+  })());
 });
