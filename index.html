@@ -1929,7 +1929,8 @@ function adCard(ad,isAdmin=false){
  const renewButton=!isAdmin&&user&&ad.user_id===user.id&&ad.status==="approved"&&expired?"<div class='ad-actions'><button class='btn small gold' onclick=\"renewAd('"+safe(ad.id)+"')\">Renew for 15 days</button></div>":"";
  const phone=String(ad.contact_phone||"").replace(/[^0-9]/g,"");
  const isOwner=!!(user&&ad.user_id===user.id);
- const whatsappButton=phone?'<a class="btn small light" href="https://wa.me/'+phone+'" target="_blank" rel="noopener noreferrer">WhatsApp Seller</a>':'';
+ const whatsappMessage='السلام علیکم، مجھے آپ کے اشتہار "'+String(ad.title||"").replace(/[\r\n]/g," ").trim()+'" کے بارے میں معلومات چاہیے۔';
+ const whatsappButton=phone?'<a class="btn small light" href="https://wa.me/'+phone+'?text='+encodeURIComponent(whatsappMessage)+'" target="_blank" rel="noopener noreferrer">WhatsApp Seller</a>':'';
  const messageButton=user&&!isOwner?'<button class="btn small light" onclick="openChat(\''+safe(ad.id)+'\',\''+safe(ad.user_id)+'\',\''+safe(ad.title)+'\')">Message Seller</button><button class="btn small light" onclick="reportAd(\''+safe(ad.id)+'\')">Report</button>':'';
  const userButtons=!isAdmin&&!isOwner&&(whatsappButton||messageButton)?'<div class="ad-actions">'+whatsappButton+messageButton+'</div>':'';
  return `<article class="ad-card" data-ad-id="${safe(ad.id)}" data-ad-source="ads">${mediaHtml(ad)}<div class="ad-content"><h3>${safe(ad.title)}</h3><div class="ad-desc">${safe(ad.description)}</div><div class="ad-category-line"><span class="ad-category">${safe(ad.category)}</span><span class="ad-location">📍 ${safe(ad.location)}</span></div><div class="price">${ad.price!==null&&ad.price!==undefined&&ad.price!==""?"AED "+safe(ad.price):"Contact for price"}</div><span class="pill ${safe(status)}">${safe(status.toUpperCase())}</span>${isAdmin?`<div class="meta">Seller ID: ${safe(ad.user_id)}</div>`:""}${adminButtons}${expiryInfo}${renewButton}${userButtons}</div></article>`;
