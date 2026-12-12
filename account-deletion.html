@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="index,follow">
+<title>Account Deletion | Scrap Market UAE</title>
+<style>
+body{font-family:Arial,sans-serif;line-height:1.6;color:#17251f;background:#f5f8f6;margin:0;padding:20px}
+main{max-width:680px;margin:24px auto;background:#fff;padding:24px;border-radius:16px}
+h1,h2{color:#123d32}a{color:#176b50}input,button{font:inherit;padding:11px;margin:6px 0;border:1px solid #ccd8d1;border-radius:8px;width:100%}
+button{background:#123d32;color:#fff;border:0;font-weight:700}button.danger{background:#a52d2d}.hidden{display:none}.note{background:#eef5f0;padding:12px;border-radius:8px}
+</style>
+</head>
+<body><main>
+<p><a href="./">← Scrap Market UAE</a></p>
+<h1>Delete your Scrap Market UAE account</h1>
+<p>This page lets you request deletion without reinstalling the app. Sign in using the same Google account or phone number linked to your Scrap Market UAE account, then confirm deletion.</p>
+<div class="note">Account deletion removes your account, advertisements, marketplace messages, reports, block records and uploaded media. This action cannot be undone.</div>
+<div id="login">
+<h2>Sign in to verify your account</h2>
+<button id="googleBtn" type="button">Continue with Google</button>
+<hr>
+<label for="phone">Phone number with country code</label>
+<input id="phone" type="tel" placeholder="+971...">
+<button id="sendOtp" type="button">Send SMS code</button>
+<div id="otpArea" class="hidden">
+<label for="otp">SMS code</label><input id="otp" inputmode="numeric" placeholder="Enter OTP">
+<button id="verifyOtp" type="button">Verify and continue</button>
+</div>
+</div>
+<div id="signedIn" class="hidden">
+<p id="accountText" class="note"></p>
+<button id="deleteBtn" class="danger" type="button">Permanently delete account and data</button>
+</div>
+<p id="status" role="status"></p>
+<hr>
+<h2>اکاؤنٹ حذف کریں</h2>
+<p>یہ صفحہ ایپ دوبارہ انسٹال کیے بغیر اکاؤنٹ حذف کرنے کے لیے ہے۔ اسی Google اکاؤنٹ یا فون نمبر سے لاگ اِن کریں جو Scrap Market UAE میں استعمال کیا تھا، پھر اکاؤنٹ حذف کرنے کی تصدیق کریں۔ اس عمل سے آپ کا اکاؤنٹ، اشتہارات، چیٹ پیغامات، رپورٹس، بلاک لسٹ اور اپ لوڈ کی گئی میڈیا فائلیں حذف ہو جائیں گی۔ یہ عمل واپس نہیں ہو سکتا۔</p>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script>
+const SUPABASE_URL="https://bmukrleytmnqzqyhlrjz.supabase.co";
+const SUPABASE_KEY="sb_publishable_Cd0xdKpEc7ARpLbYyykHog_fNyb_JtR";
+const BUCKET="market-media";
+const db=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
+const el=id=>document.getElementById(id);
+let currentUser=null;
+function say(message){el("status").textContent=message;}
+async function refresh(){
+ const {data}=await db.auth.getSession();
+ currentUser=data.session?.user||null;
+ el("login").classList.toggle("hidden",!!currentUser);
+ el("signedIn").classList.toggle("hidden",!currentUser);
+ if(currentUser)el("accountText").textContent="Signed in as "+(currentUser.email||currentUser.phone||"Marketplace user")+".";
+}
+el("googleBtn").addEventListener("click",async()=>{
+ const redirectTo=window.location.origin+window.location.pathname;
+ const {error}=await db.auth.signInWithOAuth({provider:"google",options:{redirectTo}});
+ if(error)say(error.message);
+});
+el("sendOtp").addEventListener("click",async()=>{
+ const phone=el("phone").value.trim();
+ if(!phone.startsWith("+"))return say("Enter your phone number with country code.");
+ const {error}=await db.auth.signInWithOtp({phone});
+ if(error)return say(error.message);
+ el("otpArea").classList.remove("hidden");say("SMS code sent.");
+});
+el("verifyOtp").addEventListener("click",async()=>{
+ const phone=el("phone").value.trim(),token=el("otp").value.trim();
+ const {error}=await db.auth.verifyOtp({phone,token,type:"sms"});
+ if(error)return say(error.message);
+ await refresh();say("Account verified.");
+});
+el("deleteBtn").addEventListener("click",async()=>{
+ if(!currentUser)return say("Please sign in first.");
+ if(!confirm("Permanently delete your Scrap Market UAE account and associated data? This cannot be undone."))return;
+ el("deleteBtn").disabled=true;
+ try{
+  const {data:files,error:listError}=await db.storage.from(BUCKET).list(currentUser.id,{limit:1000});
+  if(listError)throw listError;
+  const paths=(files||[]).filter(file=>file.name&&!file.name.startsWith(".")).map(file=>currentUser.id+"/"+file.name);
+  if(paths.length){
+   const {error:removeError}=await db.storage.from(BUCKET).remove(paths);
+   if(removeError)throw removeError;
+  }
+  const {error}=await db.rpc("delete_my_account");
+  if(error)throw error;
+  await db.auth.signOut().catch(()=>{});
+  currentUser=null;await refresh();
+  say("Your account and associated data have been deleted.");
+ }catch(error){say("Deletion failed: "+(error.message||error));}
+ finally{el("deleteBtn").disabled=false;}
+});
+db.auth.onAuthStateChange(()=>setTimeout(refresh,0));
+refresh();
+</script>
+</main></body></html>
