@@ -1,4 +1,4 @@
-const CACHE_NAME = "scrap-market-uae-v18";
+const CACHE_NAME = "scrap-market-uae-v19";
 const APP_SHELL = [
   "./",
   "./index.html",
@@ -13,7 +13,10 @@ const APP_SHELL = [
   "./aluminium-scrap-uae/",
   "./iron-steel-scrap-uae/",
   "./battery-ac-scrap-uae/",
-  "./used-machinery-scrap-uae/"
+  "./used-machinery-scrap-uae/",
+  "./privacy-policy.html",
+  "./terms.html",
+  "./account-deletion.html"
 ];
 
 self.addEventListener("install", event => {
