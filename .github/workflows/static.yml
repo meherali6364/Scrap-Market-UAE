@@ -38,6 +38,7 @@ jobs:
       - name: Validate app files
         run: |
           python -m json.tool manifest.json > /dev/null
+          python -m json.tool twa-manifest.json > /dev/null
           sed -n '/^<script>$/,/^<\/script>$/p' index.html | sed '1d;$d' > /tmp/scrap-market-app.js
           node --check /tmp/scrap-market-app.js
 
