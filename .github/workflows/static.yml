@@ -32,6 +32,9 @@ jobs:
         with:
           ref: main
           fetch-depth: 0
+      - name: Generate sitemap automatically
+        run: python scripts/generate_sitemap.py
+
       - name: Validate app files
         run: |
           python -m json.tool manifest.json > /dev/null
