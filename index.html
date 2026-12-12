@@ -164,6 +164,7 @@ footer{background:var(--green);color:#fff;text-align:center;padding:24px 15px;fo
       <hr><h3 class="sub-title" id="chatHeading">Conversation</h3>
       <div class="row"><button class="btn light small" onclick="loadChatMessages()">Refresh</button><button id="blockUserBtn" class="btn red small" onclick="toggleBlockUser()">Block User</button><button id="reportUserBtn" class="btn light small" onclick="reportUser()">Report User</button></div>
       <div id="blockNotice" class="notice hidden"></div>
+      <div id="chatTermsWrap" class="notice hidden"><label><input id="chatTermsAccepted" type="checkbox"> I agree to the <a href="./terms.html" target="_blank" rel="noopener">Terms of Use and Marketplace Safety Rules</a>.</label></div>
       <div id="chatMessages" class="chatbox"></div>
       <input type="hidden" id="chatAdId"><input type="hidden" id="chatReceiver">
       <textarea id="chatText" placeholder="Write your message..." maxlength="2000"></textarea>
@@ -2079,7 +2080,7 @@ function watchAdCards(containerId){
  });
 }
 
-let user=null,isAdmin=false,approvedAds=[],approvedScrapAds=[],chatRefresh=null;
+let user=null,isAdmin=false,approvedAds=[],approvedScrapAds=[],chatRefresh=null,hasAcceptedMarketplaceTerms=false;
 
 function el(id){return document.getElementById(id)}
 function safe(v){return String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
@@ -2128,6 +2129,8 @@ async function refreshAuth(){
  const {data}=await db.auth.getSession();user=data.session?.user||null;
  isAdmin=false;
  if(user){const {data:adminCheck,error:adminError}=await db.rpc("is_admin");isAdmin=!adminError&&adminCheck===true;}
+ hasAcceptedMarketplaceTerms=false;
+ if(user){const {data:termsAcceptance,error:termsError}=await db.from("user_terms_acceptances").select("user_id").eq("user_id",user.id).maybeSingle();hasAcceptedMarketplaceTerms=!termsError&&!!termsAcceptance;}
  const logged=!!user;
  el("loginBox").classList.toggle("hidden",logged);
  el("logoutBtn").classList.toggle("hidden",!logged);
@@ -2135,6 +2138,7 @@ async function refreshAuth(){
  el("postSignInNotice").classList.toggle("hidden",logged);
  el("accountInfo").innerHTML=logged?`Signed in as <strong>${safe(user.email||user.phone||"Marketplace user")}</strong>${admin()?' <span class="pill approved">ADMIN</span>':''}`:"You are not signed in.";
  ["desktopAdmin","bottomAdmin"].forEach(id=>el(id).classList.toggle("hidden",!admin()));
+ refreshTermsControls();
  await loadMyAds();
 }
 const APP_URL="https://scrap-market-uae.github.io/Scrap-Market-UAE/";
@@ -2245,6 +2249,7 @@ el("adForm").addEventListener("submit",async e=>{
  const issue=policyCheck(title,finalDescription,category);if(issue)return say(issue);
  const button=el("submitAd");button.disabled=true;button.textContent="Submitting...";
  try{
+  if(!hasAcceptedMarketplaceTerms){const {error:termsError}=await db.rpc("accept_marketplace_terms");if(termsError)throw termsError;hasAcceptedMarketplaceTerms=true;}
   const media=await uploadFile(el("adMedia").files[0]);
   const record={user_id:user.id,title,category,description:finalDescription,location:el("adLocation").value.trim(),price:el("adPrice").value?Number(el("adPrice").value):null,contact_phone:el("adContactPhone").value.trim(),status:"pending",terms_accepted_at:new Date().toISOString(),...media};
   const {error}=await db.from("ads").insert(record);if(error)throw error;
@@ -2264,7 +2269,7 @@ async function openChat(adId,receiverId,title){
  if(!user)return say("Please sign in first.");
  if(receiverId===user.id)return say("This is your own advertisement.");
  el("chatAdId").value=adId;el("chatReceiver").value=receiverId;el("chatHeading").textContent="Chat: "+title;
- showPage("messages");el("chatArea").classList.remove("hidden");await refreshBlockControls();await loadChatMessages();
+ showPage("messages");el("chatArea").classList.remove("hidden");refreshTermsControls();await refreshBlockControls();await loadChatMessages();
 }
 async function loadConversations(){
  if(!user){el("messagesNotice").classList.remove("hidden");el("conversationList").innerHTML="";el("chatArea").classList.add("hidden");return}
@@ -2274,6 +2279,9 @@ async function loadConversations(){
  const rows=data||[];const seen=new Set();const groups=[];
  rows.forEach(m=>{const key=[m.ad_id,m.sender_id===user.id?m.receiver_id:m.sender_id].sort().join(":");if(!seen.has(key)){seen.add(key);groups.push(m)}});
  el("conversationList").innerHTML=groups.length?groups.map(m=>`<div class="list-item"><strong>Ad: ${safe(m.ad_id)}</strong><p class="hint">${safe(m.body)}</p><button class="btn light small" onclick="openChat('${safe(m.ad_id)}','${safe(m.sender_id===user.id?m.receiver_id:m.sender_id)}','Marketplace conversation')">Open Conversation</button></div>`).join(""):"<p class='hint'>No messages yet. Open an approved ad and choose Message Seller.</p>";
+}
+function refreshTermsControls(){
+ const wrap=el("chatTermsWrap");if(wrap)wrap.classList.toggle("hidden",hasAcceptedMarketplaceTerms);
 }
 async function refreshBlockControls(){
  if(!user)return;
@@ -2335,6 +2343,7 @@ async function sendChatMessage(){
  if(!user)return say("Please sign in.");
  const body=el("chatText").value.trim(),ad_id=el("chatAdId").value,receiver_id=el("chatReceiver").value;
  if(!body||!ad_id||!receiver_id)return say("Write a message first.");
+ if(!hasAcceptedMarketplaceTerms){if(!el("chatTermsAccepted").checked)return say("Please accept the Terms of Use before sending a message.");const {error:termsError}=await db.rpc("accept_marketplace_terms");if(termsError)return say("Terms acceptance failed: "+termsError.message);hasAcceptedMarketplaceTerms=true;refreshTermsControls();}
  const {error}=await db.from("messages").insert({ad_id,sender_id:user.id,receiver_id,body});
  if(error)return say("Message could not be sent: "+error.message);
  el("chatText").value="";await loadChatMessages();
