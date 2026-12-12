@@ -1,4 +1,4 @@
-const CACHE_NAME = "scrap-market-uae-v17";
+const CACHE_NAME = "scrap-market-uae-v18";
 const APP_SHELL = [
   "./",
   "./index.html",
@@ -6,6 +6,8 @@ const APP_SHELL = [
   "./icon.svg",
   "./icon-192.svg",
   "./icon-512.svg",
+  "./icon-192.png",
+  "./icon-512.png",
   "./pwa-install.js",
   "./copper-scrap-uae/",
   "./aluminium-scrap-uae/",
