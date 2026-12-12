@@ -41,7 +41,7 @@ jobs:
           python -m json.tool twa-manifest.json > /dev/null
           sed -n '/^<script>$/,/^<\/script>$/p' index.html | sed '1d;$d' > /tmp/scrap-market-app.js
           node --check /tmp/scrap-market-app.js
-          sed -n '/^<script>$/,/^<\\/script>$/p' account-deletion.html | sed '1d;$d' > /tmp/scrap-market-account-deletion.js
+          sed -n '/^<script>$/,/^<\/script>$/p' account-deletion.html | sed '1d;$d' > /tmp/scrap-market-account-deletion.js
           node --check /tmp/scrap-market-account-deletion.js
 
       - name: Setup Pages
