@@ -1854,7 +1854,7 @@ function translateUiText(value,dict){
  const keys=Object.keys(dict).filter(key=>key.trim()).sort((a,b)=>b.length-a.length);
  for(const key of keys){
   if(!result.includes(key))continue;
-  const escaped=key.replace(/[.*+?^${}()|[\]\\]/g,"\\const BASE_TEXT = new WeakMap();");
+  const escaped=key.replace(/[.*+?^${}()|[\]\\]/g,"\\$&");
   const pattern=new RegExp("(^|[^A-Za-z0-9])"+escaped+"(?=$|[^A-Za-z0-9])","g");
   result=result.replace(pattern,(match,prefix)=>prefix+dict[key]);
  }
