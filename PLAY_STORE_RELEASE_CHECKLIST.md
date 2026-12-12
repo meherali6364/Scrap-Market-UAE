@@ -30,6 +30,15 @@ It must contain the exact Android package ID and SHA-256 fingerprint of the cert
 4. Verify the generated bundle targets Android API level 36 or higher for new Google Play submissions from 31 August 2026.
 5. Test the signed app on real Android devices, including sign-in redirects, WhatsApp links, file upload, back navigation, offline behavior, and every supported language.
 
+## Marketplace safety and account-data controls
+
+- Terms of Use and Marketplace Safety Rules are linked in the app and must be accepted before an advertisement can be submitted; the database also requires a non-null terms-acceptance timestamp.
+- Users can report advertisements and other users, and can block/unblock users in direct marketplace chat.
+- In-app and external account deletion pages are available. The deletion flow removes the account, its advertisements, messages, reports, block records and files in the user's `market-media` folder.
+- Supabase Auth redirect allow-list must include the exact account-deletion page URL:
+  `https://scrap-market-uae.github.io/Scrap-Market-UAE/account-deletion.html`
+- Review the privacy policy and Data safety declarations against the final production configuration before submission.
+
 ## Google Play Console release
 
 1. Create/verify the Google Play developer account and create the app listing.
@@ -40,4 +49,4 @@ It must contain the exact Android package ID and SHA-256 fingerprint of the cert
 
 ## Release status
 
-This repository now contains the initial TWA configuration only. It does not yet contain a signed Android App Bundle, a release signing key, a verified origin-root Digital Asset Links file, or a Play Console submission. The app must not be described as published on Google Play until Google approves and releases it.
+This repository now contains the initial TWA configuration, marketplace Terms, Privacy Policy, external account-deletion page, and the related moderation/deletion controls. It does not yet contain a signed Android App Bundle, a release signing key, a verified origin-root Digital Asset Links file, or a Play Console submission. The app must not be described as published on Google Play until Google approves and releases it.
